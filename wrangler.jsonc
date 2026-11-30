@@ -31,10 +31,10 @@
 		}
 	],
   "vars": {
-    // "OWNER_EMAIL": "lacullinistii@gmail.com",
-    "OWNER_EMAIL": "onboarding@resend.dev",
-    "FROM_EMAIL": "Lacul Liniștii <onboarding@resend.dev>",
-    "SITE_URL": "http://localhost:4321"
+    "OWNER_EMAIL": "lacullinistii@gmail.com",
+    // "OWNER_EMAIL": "onboarding@resend.dev",
+    "FROM_EMAIL": "Lacul Liniștii <rezervari@lacullinistii.md>",
+    "SITE_URL": "https://lacullinistii.md"
   }
   
 }

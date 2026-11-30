@@ -32,8 +32,8 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
 
   <div class="field"><span>{t('form.tariff')}</span>
     <div class="choices">
-      <label class="choice"><input type="radio" name="tariff" value="hourly" checked={v.tariff === 'hourly'} /> {t('form.hourly')}</label>
-      <label class="choice"><input type="radio" name="tariff" value="day" checked={v.tariff === 'day'} /> {t('form.day')}</label>
+      <label class="choice"><input type="radio" name="tariff" value="hourly" checked={v.tariff === 'hourly'} /> <span>{t('form.hourly')}</span></label>
+      <label class="choice"><input type="radio" name="tariff" value="day" checked={v.tariff === 'day'} /> <span>{t('form.day')}</span></label>
     </div>
   </div>
 
@@ -60,7 +60,7 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
   </div>
 
   <p id="form-error" class="error" role="alert" hidden></p>
-  <button class="btn btn-primary" type="submit">{token ? t('form.save') : t('form.submit')}</button>
+  <button class="btn btn-primary submit-btn" type="submit">{token ? t('form.save') : t('form.submit')}</button>
 </form>
 
 <script>
@@ -72,7 +72,6 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
   const totalEl = document.getElementById('total')!;
   const errorEl = document.getElementById('form-error')!;
 
-  // Earliest selectable date = today (local time)
   const now = new Date();
   field('date').min = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
@@ -120,11 +119,64 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
 </script>
 
 <style>
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+  .row .field { margin-bottom: 0; }
+
   .choices { display: flex; flex-direction: column; gap: var(--space-2); }
-  .choice { display: flex; align-items: center; gap: var(--space-2); }
-  .hp { position: absolute; left: -9999px; }
-  .total { display: flex; justify-content: space-between; align-items: baseline; padding: var(--space-4) 0; border-top: var(--border-width) solid var(--color-border); margin-bottom: var(--space-4); }
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    background: #fff;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+  .choice input[type='radio'] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    flex-shrink: 0;
+    accent-color: var(--color-primary);
+  }
+
+  .hp {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+
+  .total {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: var(--space-4) 0;
+    border-top: var(--border-width) solid var(--color-border);
+    margin-bottom: var(--space-4);
+  }
   .total strong { font-family: var(--font-heading); font-size: var(--text-2xl); }
   .error { color: var(--color-error); font-weight: var(--weight-strong); }
+  .submit-btn { width: 100%; }
+
+  @media (min-width: 480px) {
+    .row {
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+      margin-bottom: var(--space-5);
+    }
+    .submit-btn { width: auto; }
+  }
 </style>

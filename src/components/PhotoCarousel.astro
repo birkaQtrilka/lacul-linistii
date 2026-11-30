@@ -79,7 +79,6 @@ const { slides, intervalMs = 5000 } = Astro.props;
     nextBtn.addEventListener('click', () => { goTo(index + 1); start(); });
     dots.forEach((d, i) => d.addEventListener('click', () => { goTo(i); start(); }));
 
-    // Keep dots in sync when swiping manually on mobile
     let scrollTimeout: number | undefined;
     track.addEventListener('scroll', () => {
       window.clearTimeout(scrollTimeout);
@@ -103,7 +102,7 @@ const { slides, intervalMs = 5000 } = Astro.props;
 <style>
   .carousel {
     position: relative;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     overflow: hidden;
     border: var(--border-width) solid var(--color-border);
     box-shadow: var(--shadow-md);
@@ -115,6 +114,7 @@ const { slides, intervalMs = 5000 } = Astro.props;
     scroll-snap-type: x mandatory;
     scroll-behavior: smooth;
     scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
   .track::-webkit-scrollbar { display: none; }
 
@@ -123,7 +123,7 @@ const { slides, intervalMs = 5000 } = Astro.props;
     flex: 0 0 100%;
     scroll-snap-align: start;
     margin: 0;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 4 / 3;
     max-height: 520px;
   }
   .slide img {
@@ -135,7 +135,7 @@ const { slides, intervalMs = 5000 } = Astro.props;
     position: absolute;
     inset-inline: 0;
     bottom: 0;
-    padding: var(--space-6) var(--space-5) var(--space-7);
+    padding: var(--space-5) var(--space-4) var(--space-7);
     color: var(--color-cream);
     font-size: var(--text-sm);
     background: linear-gradient(transparent, rgb(22 46 32 / 0.78));
@@ -145,13 +145,13 @@ const { slides, intervalMs = 5000 } = Astro.props;
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 42px;
-    height: 42px;
+    width: 36px;
+    height: 36px;
     border: 0;
     border-radius: var(--radius-pill);
     background: rgb(245 240 228 / 0.88);
     color: var(--color-primary);
-    font-size: 1.75rem;
+    font-size: 1.4rem;
     line-height: 1;
     display: grid;
     place-items: center;
@@ -160,12 +160,12 @@ const { slides, intervalMs = 5000 } = Astro.props;
     transition: background var(--transition), transform var(--transition);
   }
   .arrow:hover { background: var(--color-cream); transform: translateY(-50%) scale(1.05); }
-  .prev { left: var(--space-4); }
-  .next { right: var(--space-4); }
+  .prev { left: var(--space-2); }
+  .next { right: var(--space-2); }
 
   .dots {
     position: absolute;
-    bottom: var(--space-4);
+    bottom: var(--space-3);
     left: 50%;
     transform: translateX(-50%);
     display: flex;
@@ -176,8 +176,8 @@ const { slides, intervalMs = 5000 } = Astro.props;
     backdrop-filter: blur(4px);
   }
   .dot {
-    width: 10px;
-    height: 10px;
+    width: 8px;
+    height: 8px;
     padding: 0;
     border: 0;
     border-radius: var(--radius-pill);
@@ -186,12 +186,19 @@ const { slides, intervalMs = 5000 } = Astro.props;
     transition: width var(--transition), background var(--transition);
   }
   .dot[aria-current='true'] {
-    width: 24px;
+    width: 22px;
     background: var(--color-cream);
   }
 
-  @media (max-width: 640px) {
-    .slide { aspect-ratio: 4 / 3; }
-    .arrow { width: 34px; height: 34px; font-size: 1.4rem; }
+  @media (min-width: 640px) {
+    .carousel { border-radius: var(--radius-lg); }
+    .slide { aspect-ratio: 16 / 9; }
+    .caption { padding: var(--space-6) var(--space-5) var(--space-7); }
+    .arrow { width: 42px; height: 42px; font-size: 1.75rem; }
+    .prev { left: var(--space-4); }
+    .next { right: var(--space-4); }
+    .dots { bottom: var(--space-4); }
+    .dot { width: 10px; height: 10px; }
+    .dot[aria-current='true'] { width: 24px; }
   }
 </style>

@@ -25,12 +25,12 @@ const t = useTranslations(lang);
 <style>
   .reserve-page {
     position: relative;
-    padding-top: var(--space-9);
+    padding-top: var(--space-6);
   }
   .hero-backdrop {
     position: absolute;
     inset: 0 0 auto 0;
-    height: clamp(420px, 52vh, 500px);
+    height: clamp(340px, 52vh, 500px);
     z-index: 0;
   }
   .reserve-content {
@@ -39,7 +39,7 @@ const t = useTranslations(lang);
   }
   .reserve-header {
     color: var(--color-cream);
-    margin-bottom: var(--space-6);
+    margin-bottom: var(--space-5);
   }
   .reserve-header h1 {
     text-shadow: 0 2px 14px rgb(0 0 0 / 0.35);
@@ -47,8 +47,14 @@ const t = useTranslations(lang);
   .reserve-header .lead {
     color: rgb(245 240 228 / 0.92);
     text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
+    margin-bottom: 0;
   }
   .reserve-content :global(.card) {
     box-shadow: var(--shadow-md);
+  }
+
+  @media (min-width: 768px) {
+    .reserve-page { padding-top: var(--space-9); }
+    .reserve-header { margin-bottom: var(--space-6); }
   }
 </style>

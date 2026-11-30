@@ -1,0 +1,50 @@
+---
+import { env } from 'cloudflare:workers';
+import Layout from '../../../layouts/Layout.astro';
+import ReservationForm from '../../../components/ReservationForm.astro';
+import { isLang, htmlLocale, useTranslations } from '../../../i18n/ui';
+import { getReservation } from '../../../lib/reservations';
+import { pricing } from '../../../config/pricing';
+
+export const prerender = false;
+
+const { lang, token } = Astro.params;
+if (!isLang(lang)) return new Response(null, { status: 404 });
+const t = useTranslations(lang);
+
+const r = await getReservation(env.DB, token ?? '');
+if (!r) Astro.response.status = 404;
+
+const created = Astro.url.searchParams.has('created');
+const updated = Astro.url.searchParams.has('updated');
+const dateText = r ? new Date(r.date + 'T00:00:00').toLocaleDateString(htmlLocale[lang], { dateStyle: 'long' }) : '';
+---
+<Layout lang={lang} title={t('view.title')}>
+  <section class="section">
+    <div class="container narrow">
+      {!r ? (
+        <p class="lead">{t('view.notfound')}</p>
+      ) : (
+        <>
+          <h1>{t('view.title')}</h1>
+          {created && <p class="notice">{t('view.created')}</p>}
+          {updated && <p class="notice">{t('view.updated')}</p>}
+          <div class="card summary">
+            <p><span class="label">{t('form.date')}</span><br /><strong>{dateText}</strong></p>
+            <p><span class="label">{t('form.tariff')}</span><br /><strong>{r.tariff === 'day' ? t('form.day') : `${t('form.hourly')}, ${r.hours} h`}</strong></p>
+            <p><span class="label">{t('form.adults')} / {t('form.kids')}</span><br /><strong>{r.adults} / {r.kids}</strong></p>
+            <p><span class="label">{t('form.total')}</span><br /><strong>{r.total_price} {pricing.currencyLabel}</strong></p>
+          </div>
+          <h2 class="edit-title">{t('view.edit')}</h2>
+          <ReservationForm lang={lang} token={r.token} initial={r} />
+        </>
+      )}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .notice { background: color-mix(in srgb, var(--color-success) 12%, var(--color-bg)); color: var(--color-success); border-radius: var(--radius-md); padding: var(--space-4); font-weight: var(--weight-strong); }
+  .summary { margin-block: var(--space-5); }
+  .edit-title { font-size: var(--text-2xl); margin-top: var(--space-7); }
+</style>

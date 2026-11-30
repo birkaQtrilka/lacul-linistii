@@ -1,0 +1,63 @@
+:root {
+  /* Brand palette */
+  --color-forest: #254C35;
+  --color-lake: #387C94;
+  --color-wood: #D6C29A;
+  --color-cream: #F5F0E4;
+
+  /* Semantic colors: change these to re-theme the whole site */
+  --color-bg: var(--color-cream);
+  --color-surface: #FBF9F2;
+  --color-text: var(--color-forest);
+  --color-text-muted: color-mix(in srgb, var(--color-forest) 70%, var(--color-cream));
+  --color-primary: var(--color-forest);
+  --color-on-primary: var(--color-cream);
+  --color-accent: var(--color-lake);
+  --color-on-accent: #ffffff;
+  --color-border: var(--color-wood);
+  --color-error: #9B2C2C;
+  --color-success: #2F6B45;
+
+  /* Typography */
+  --font-heading: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Montserrat', system-ui, sans-serif;
+  --weight-heading: 700;
+  --weight-label: 500;
+  --weight-body: 400;
+  --weight-strong: 600;
+
+  --text-sm: 0.8125rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: 2.5rem;
+  --text-4xl: clamp(2.5rem, 6vw, 4.5rem);
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+
+  /* Layout */
+  --container-width: 1100px;
+  --container-narrow: 640px;
+
+  /* Effects */
+  --shadow-sm: 0 1px 3px rgb(37 76 53 / 0.12);
+  --shadow-md: 0 8px 24px rgb(37 76 53 / 0.12);
+  --transition: 180ms ease;
+  --border-width: 1px;
+}

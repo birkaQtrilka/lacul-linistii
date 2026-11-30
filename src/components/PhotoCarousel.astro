@@ -1,0 +1,197 @@
+---
+interface Slide {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+interface Props {
+  slides: Slide[];
+  intervalMs?: number;
+}
+
+const { slides, intervalMs = 5000 } = Astro.props;
+---
+
+<div class="carousel" data-carousel data-interval={intervalMs}>
+  <div class="track" data-track tabindex="0" aria-roledescription="carousel">
+    {slides.map((s) => (
+      <figure class="slide">
+        <img src={s.src} alt={s.alt} loading="lazy" />
+        {s.caption && <figcaption class="caption">{s.caption}</figcaption>}
+      </figure>
+    ))}
+  </div>
+
+  <button class="arrow prev" type="button" data-prev aria-label="Previous photo">‹</button>
+  <button class="arrow next" type="button" data-next aria-label="Next photo">›</button>
+
+  <div class="dots" data-dots>
+    {slides.map((_, i) => (
+      <button
+        class="dot"
+        type="button"
+        aria-label={`Photo ${i + 1}`}
+        aria-current={i === 0 ? 'true' : 'false'}
+        data-dot={i}
+      />
+    ))}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dot]'));
+    const total = dots.length;
+    if (total <= 1) return;
+
+    const intervalMs = Number(root.dataset.interval) || 5000;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let index = 0;
+    let timer: number | undefined;
+
+    const syncDots = (i: number) => {
+      index = i;
+      dots.forEach((d, n) => d.setAttribute('aria-current', n === i ? 'true' : 'false'));
+    };
+
+    const goTo = (i: number) => {
+      const target = (i + total) % total;
+      track.scrollTo({ left: target * track.clientWidth, behavior: reducedMotion ? 'auto' : 'smooth' });
+      syncDots(target);
+    };
+
+    const stop = () => {
+      if (timer) window.clearInterval(timer);
+      timer = undefined;
+    };
+
+    const start = () => {
+      if (reducedMotion) return;
+      stop();
+      timer = window.setInterval(() => goTo(index + 1), intervalMs);
+    };
+
+    prevBtn.addEventListener('click', () => { goTo(index - 1); start(); });
+    nextBtn.addEventListener('click', () => { goTo(index + 1); start(); });
+    dots.forEach((d, i) => d.addEventListener('click', () => { goTo(i); start(); }));
+
+    // Keep dots in sync when swiping manually on mobile
+    let scrollTimeout: number | undefined;
+    track.addEventListener('scroll', () => {
+      window.clearTimeout(scrollTimeout);
+      scrollTimeout = window.setTimeout(() => {
+        if (!track.clientWidth) return;
+        syncDots(Math.round(track.scrollLeft / track.clientWidth));
+      }, 60);
+    }, { passive: true });
+
+    root.addEventListener('mouseenter', stop);
+    root.addEventListener('mouseleave', start);
+    root.addEventListener('focusin', stop);
+    root.addEventListener('focusout', start);
+    root.addEventListener('touchstart', stop, { passive: true });
+    root.addEventListener('touchend', start, { passive: true });
+
+    start();
+  });
+</script>
+
+<style>
+  .carousel {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    box-shadow: var(--shadow-md);
+    background: var(--color-forest);
+  }
+  .track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+  .track::-webkit-scrollbar { display: none; }
+
+  .slide {
+    position: relative;
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    margin: 0;
+    aspect-ratio: 16 / 9;
+    max-height: 520px;
+  }
+  .slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .caption {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    padding: var(--space-6) var(--space-5) var(--space-7);
+    color: var(--color-cream);
+    font-size: var(--text-sm);
+    background: linear-gradient(transparent, rgb(22 46 32 / 0.78));
+  }
+
+  .arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: rgb(245 240 228 / 0.88);
+    color: var(--color-primary);
+    font-size: 1.75rem;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: background var(--transition), transform var(--transition);
+  }
+  .arrow:hover { background: var(--color-cream); transform: translateY(-50%) scale(1.05); }
+  .prev { left: var(--space-4); }
+  .next { right: var(--space-4); }
+
+  .dots {
+    position: absolute;
+    bottom: var(--space-4);
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: rgb(22 46 32 / 0.45);
+    backdrop-filter: blur(4px);
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: rgb(245 240 228 / 0.5);
+    cursor: pointer;
+    transition: width var(--transition), background var(--transition);
+  }
+  .dot[aria-current='true'] {
+    width: 24px;
+    background: var(--color-cream);
+  }
+
+  @media (max-width: 640px) {
+    .slide { aspect-ratio: 4 / 3; }
+    .arrow { width: 34px; height: 34px; font-size: 1.4rem; }
+  }
+</style>

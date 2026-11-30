@@ -1,0 +1,86 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import PhotoCarousel from '../../components/PhotoCarousel.astro';
+import { languages, useTranslations, type Lang } from '../../i18n/ui';
+import { pricing } from '../../config/pricing';
+
+export function getStaticPaths() {
+  return Object.keys(languages).map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const features = ['f1', 'f2', 'f3', 'f4'] as const;
+
+const photos = [
+  { src: '/images/area-2.jpg', alt: 'View across the water' },
+  { src: '/images/area-4.jpg', alt: 'Shaded seating area' },
+  { src: '/images/area-5.jpg', alt: 'Shaded seating area' },
+  { src: '/images/area-6.jpg', alt: 'Shaded seating area' },
+];
+---
+<Layout lang={lang}>
+  <section class="hero">
+    <div class="container">
+      <p class="label">{t('footer.location')}</p>
+      <h1>{t('hero.title')}</h1>
+      <p class="tagline">{t('site.tagline')}</p>
+      <p class="lead">{t('hero.text')}</p>
+      <a class="btn btn-accent" href={`/${lang}/reserve`}>{t('hero.cta')}</a>
+      <p class="from label">{t('hero.from', { price: pricing.hourlyPerPerson })}</p>
+    </div>
+  </section>
+
+  <section class="section gallery-section">
+    <div class="container">
+      <PhotoCarousel slides={photos} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2>{t('features.title')}</h2>
+      <div class="grid">
+        {features.map((f) => (
+          <article class="card">
+            <h3>{t(`${f}.title`)}</h3>
+            <p>{t(`${f}.text`)}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="container">
+      <h2>{t('cta.title')}</h2>
+      <p>{t('cta.text')}</p>
+      <a class="btn btn-accent" href={`/${lang}/reserve`}>{t('nav.reserve')}</a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: clamp(420px, 52vh, 500px);
+    padding-block: var(--space-9);
+    color: var(--color-cream);
+  }
+
+  .hero .container { max-width: 760px; }
+  .hero .label { color: var(--color-wood); }
+  .hero h1,
+  .hero .tagline { text-shadow: 0 2px 14px rgb(0 0 0 / 0.35); }
+  .hero .lead {
+    margin-block: var(--space-4) var(--space-6);
+    color: rgb(245 240 228 / 0.92);
+    text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
+  }
+  .hero .from { margin-top: var(--space-5); color: var(--color-wood); }
+  .hero .btn-accent { box-shadow: var(--shadow-md); }
+
+  .from { margin-top: var(--space-5); color: var(--color-text-muted); }
+  .grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: var(--space-6); }
+  .band { background: var(--color-lake); color: var(--color-on-accent); padding-block: var(--space-8); text-align: center; }
+  .band .btn-accent { background: var(--color-cream); color: var(--color-primary); }
+</style>

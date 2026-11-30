@@ -1,0 +1,54 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ReservationForm from '../../components/ReservationForm.astro';
+import { languages, useTranslations, type Lang } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return Object.keys(languages).map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+---
+<Layout lang={lang} title={t('reserve.title')}>
+  <section class="section reserve-page">
+    <div class="hero-backdrop" aria-hidden="true"></div>
+    <div class="container narrow reserve-content">
+      <header class="reserve-header">
+        <h1>{t('reserve.title')}</h1>
+        <p class="lead">{t('reserve.intro')}</p>
+      </header>
+      <ReservationForm lang={lang} />
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .reserve-page {
+    position: relative;
+    padding-top: var(--space-9);
+  }
+  .hero-backdrop {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: clamp(420px, 52vh, 500px);
+    z-index: 0;
+  }
+  .reserve-content {
+    position: relative;
+    z-index: 1;
+  }
+  .reserve-header {
+    color: var(--color-cream);
+    margin-bottom: var(--space-6);
+  }
+  .reserve-header h1 {
+    text-shadow: 0 2px 14px rgb(0 0 0 / 0.35);
+  }
+  .reserve-header .lead {
+    color: rgb(245 240 228 / 0.92);
+    text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
+  }
+  .reserve-content :global(.card) {
+    box-shadow: var(--shadow-md);
+  }
+</style>

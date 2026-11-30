@@ -1,0 +1,130 @@
+---
+import { pricing } from '../config/pricing';
+import { useTranslations, type Lang } from '../i18n/ui';
+import type { ReservationRow } from '../lib/reservations';
+
+interface Props { lang: Lang; token?: string; initial?: ReservationRow }
+const { lang, token, initial } = Astro.props;
+const t = useTranslations(lang);
+
+const v = {
+  date: initial?.date ?? '',
+  tariff: initial?.tariff ?? pricing.defaults.tariff,
+  hours: initial?.hours || pricing.defaults.hours,
+  adults: initial?.adults ?? pricing.defaults.adults,
+  kids: initial?.kids ?? pricing.defaults.kids,
+  name: initial?.name ?? '', email: initial?.email ?? '', phone: initial?.phone ?? '', notes: initial?.notes ?? '',
+};
+const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err.contact'), guests: t('err.guests') };
+---
+<form
+  id="reservation-form"
+  class="card"
+  data-action={token ? `/api/reservations/${token}` : '/api/reservations'}
+  data-mode={token ? 'update' : 'create'}
+  data-lang={lang}
+  data-currency={pricing.currencyLabel}
+  data-sending={t('form.sending')}
+  data-errors={JSON.stringify(errors)}
+>
+  <label class="field"><span>{t('form.date')}</span>
+    <input type="date" name="date" value={v.date} required /></label>
+
+  <div class="field"><span>{t('form.tariff')}</span>
+    <div class="choices">
+      <label class="choice"><input type="radio" name="tariff" value="hourly" checked={v.tariff === 'hourly'} /> {t('form.hourly')}</label>
+      <label class="choice"><input type="radio" name="tariff" value="day" checked={v.tariff === 'day'} /> {t('form.day')}</label>
+    </div>
+  </div>
+
+  <label class="field" id="hours-wrap"><span>{t('form.hours')}</span>
+    <input type="number" name="hours" value={v.hours} min={pricing.minHours} max={pricing.maxHours} /></label>
+
+  <div class="row">
+    <label class="field"><span>{t('form.adults')}</span>
+      <input type="number" name="adults" value={v.adults} min="1" max={pricing.maxGuests} required /></label>
+    <label class="field"><span>{t('form.kids')}</span>
+      <input type="number" name="kids" value={v.kids} min="0" max={pricing.maxGuests} required /></label>
+  </div>
+
+  <label class="field"><span>{t('form.name')}</span><input type="text" name="name" value={v.name} required maxlength="100" autocomplete="name" /></label>
+  <label class="field"><span>{t('form.email')}</span><input type="email" name="email" value={v.email} required autocomplete="email" /></label>
+  <label class="field"><span>{t('form.phone')}</span><input type="tel" name="phone" value={v.phone} required autocomplete="tel" /></label>
+  <label class="field"><span>{t('form.notes')}</span><textarea name="notes" rows="3" maxlength="1000">{v.notes}</textarea></label>
+
+  <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+  <div class="total">
+    <span class="label">{t('form.total')}</span>
+    <strong id="total">—</strong>
+  </div>
+
+  <p id="form-error" class="error" role="alert" hidden></p>
+  <button class="btn btn-primary" type="submit">{token ? t('form.save') : t('form.submit')}</button>
+</form>
+
+<script>
+  import { calculatePrice, type Tariff } from '../lib/price';
+
+  const form = document.getElementById('reservation-form') as HTMLFormElement;
+  const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+  const hoursWrap = document.getElementById('hours-wrap')!;
+  const totalEl = document.getElementById('total')!;
+  const errorEl = document.getElementById('form-error')!;
+
+  // Earliest selectable date = today (local time)
+  const now = new Date();
+  field('date').min = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+  const read = () => {
+    const tariff = form.querySelector<HTMLInputElement>('input[name="tariff"]:checked')!.value as Tariff;
+    return { tariff, hours: Number(field('hours').value) || 0, adults: Number(field('adults').value) || 0, kids: Number(field('kids').value) || 0 };
+  };
+  const update = () => {
+    const r = read();
+    hoursWrap.hidden = r.tariff === 'day';
+    totalEl.textContent = `${calculatePrice(r)} ${form.dataset.currency}`;
+  };
+  form.addEventListener('input', update);
+  update();
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const label = btn.textContent;
+    const errors = JSON.parse(form.dataset.errors!);
+    btn.disabled = true;
+    btn.textContent = form.dataset.sending!;
+    errorEl.hidden = true;
+    try {
+      const body = {
+        ...read(),
+        date: field('date').value, name: field('name').value, email: field('email').value,
+        phone: field('phone').value, notes: field('notes').value, website: field('website').value,
+        lang: form.dataset.lang,
+      };
+      const res = await fetch(form.dataset.action!, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      const flag = form.dataset.mode === 'update' ? 'updated' : 'created';
+      location.href = `/${form.dataset.lang}/reservation/${data.token}?${flag}=1`;
+    } catch (err) {
+      errorEl.textContent = errors[(err as Error).message] ?? errors.generic;
+      errorEl.hidden = false;
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  });
+</script>
+
+<style>
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .choices { display: flex; flex-direction: column; gap: var(--space-2); }
+  .choice { display: flex; align-items: center; gap: var(--space-2); }
+  .hp { position: absolute; left: -9999px; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; padding: var(--space-4) 0; border-top: var(--border-width) solid var(--color-border); margin-bottom: var(--space-4); }
+  .total strong { font-family: var(--font-heading); font-size: var(--text-2xl); }
+  .error { color: var(--color-error); font-weight: var(--weight-strong); }
+</style>

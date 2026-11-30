@@ -1,23 +1,88 @@
+---
+import '../styles/variables.css';
+import '../styles/global.css';
+import { languages, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props { title?: string; description?: string; lang: Lang }
+const { title, description, lang } = Astro.props;
+const t = useTranslations(lang);
+
+const langCodes = Object.keys(languages) as Lang[];
+const rest = Astro.url.pathname.replace(new RegExp(`^/(${langCodes.join('|')})(?=/|$)`), '') || '/';
+const pageTitle = title ? `${title} · ${t('site.name')}` : `${t('site.name')} · ${t('site.tagline')}`;
+---
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description ?? t('hero.text')} />
+    <link rel="icon" href="/LaculCompactLogo.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Montserrat:wght@400;500;600&display=swap"
+    />
+    {langCodes.map((l) => <link rel="alternate" hreflang={l} href={`/${l}${rest}`} />)}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container bar">
+        <a class="brand" href={`/${lang}/`}>
+          <img class="brand-logo" src="/LaculCompactLogo.png" alt="" width="38" height="38" />
+          <span>{t('site.name')}</span>
+        </a>
+        <nav class="nav">
+          <div class="langs">
+            {langCodes.map((l) => (
+              <a href={`/${l}${rest}`} class="label" aria-current={l === lang ? 'true' : undefined}>{languages[l]}</a>
+            ))}
+          </div>
+          <a class="btn btn-primary small" href={`/${lang}/reserve`}>{t('nav.reserve')}</a>
+        </nav>
+      </div>
+    </header>
+
+    <main><slot /></main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p class="brand">{t('site.name')}</p>
+        <p class="tagline">{t('site.tagline')}</p>
+        <p class="label">{t('footer.location')}</p>
+      </div>
+    </footer>
+  </body>
 </html>
 
 <style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
+  .site-header { border-bottom: var(--border-width) solid var(--color-border); background: var(--color-bg); position: sticky; top: 0; z-index: 10; }
+  .bar { display: flex; align-items: center; justify-content: space-between; padding-block: var(--space-3); gap: var(--space-4); }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-family: var(--font-heading);
+    font-weight: var(--weight-heading);
+    font-size: var(--text-xl);
+    color: var(--color-primary);
+    text-decoration: none;
+    margin: 0;
+    flex-shrink: 0;
+  }
+  .brand-logo {
+    height: 38px;
+    width: auto;
+    object-fit: contain;
+  }
+  .nav { display: flex; align-items: center; gap: var(--space-5); }
+  .langs { display: flex; gap: var(--space-3); }
+  .langs a { color: var(--color-text-muted); text-decoration: none; }
+  .langs a[aria-current] { color: var(--color-primary); border-bottom: 2px solid var(--color-wood); }
+  .small { padding: var(--space-2) var(--space-5); font-size: var(--text-sm); }
+  .site-footer { background: var(--color-primary); color: var(--color-on-primary); padding-block: var(--space-8); text-align: center; }
+  .site-footer .brand { color: var(--color-wood); font-size: var(--text-2xl); }
+  .site-footer p { margin-bottom: var(--space-2); }
 </style>

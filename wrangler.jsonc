@@ -1,7 +1,9 @@
 {
 	"$schema": "./node_modules/wrangler/config-schema.json",
 	"compatibility_date": "2026-11-23",
-	"compatibility_flags": ["global_fetch_strictly_public"],
+	"compatibility_flags": [
+		"global_fetch_strictly_public"
+	],
 	"name": "lacul-linistii",
 	"main": "@astrojs/cloudflare/entrypoints/server",
 	"assets": {
@@ -9,6 +11,30 @@
 		"binding": "ASSETS"
 	},
 	"observability": {
-		"enabled": true
-	}
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": false,
+      "head_sampling_rate": 1,
+      "persist": true
+    }
+  },
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "lacul-linistii-db",
+			"database_id": "826509ff-f45d-47d9-a9eb-82d543cd11da"
+		}
+	],
+  "vars": {
+    // "OWNER_EMAIL": "lacullinistii@gmail.com",
+    "OWNER_EMAIL": "onboarding@resend.dev",
+    "FROM_EMAIL": "Lacul Liniștii <onboarding@resend.dev>",
+    "SITE_URL": "http://localhost:4321"
+  }
+  
 }

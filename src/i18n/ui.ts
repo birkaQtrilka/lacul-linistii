@@ -1,0 +1,188 @@
+export const languages = { ro: 'RO', ru: 'RU', en: 'EN' } as const;
+export type Lang = keyof typeof languages;
+export const defaultLang: Lang = 'ro';
+export const htmlLocale: Record<Lang, string> = { ro: 'ro-RO', ru: 'ru-RU', en: 'en-GB' };
+export const isLang = (x: unknown): x is Lang => typeof x === 'string' && x in languages;
+
+const ro = {
+  'site.name': 'Lacul Liniștii',
+  'site.tagline': 'Baltă privată pentru ziua ta de neuitat',
+  'nav.reserve': 'Rezervă',
+
+  'hero.title': 'Lacul tău, ziua ta.',
+  'hero.text': 'Totul este pregătit, tu aduci doar oaspeții. Cabană, grătar și pește proaspăt, pe malul unei bălți curate și liniștite din nordul Moldovei.',
+  'hero.cta': 'Rezervă ziua ta',
+  'hero.from': 'De la {price} lei pe oră de persoană',
+
+  'features.title': 'De ce Lacul Liniștii',
+  'f1.title': 'Liniște', 'f1.text': 'O singură companie pe rezervare. Fără aglomerație, fără grabă.',
+  'f2.title': 'Curățenie', 'f2.text': 'Teren îngrijit, cabană curată, loc pentru spălat pe mâini.',
+  'f3.title': 'Ospitalitate', 'f3.text': 'Îți răspundem personal și te întâmpinăm la poartă.',
+  'f4.title': 'Gust local', 'f4.text': 'Pește prăjit, mămăligă, căpșuni cu ciocolată, gătite ca acasă.',
+
+  'cta.title': 'Gata să alegi ziua?',
+  'cta.text': 'Spune-ne data și câți oaspeți vin. Calculăm prețul pe loc, iar noi ne ocupăm de restul.',
+  'footer.location': 'Lipcani · Briceni, Moldova',
+
+  'reserve.title': 'Rezervă lacul',
+  'reserve.intro': 'Completează formularul și îți trimitem o confirmare pe email. Poți modifica rezervarea oricând din acel email.',
+  'form.date': 'Data',
+  'form.tariff': 'Tarif',
+  'form.hourly': 'Pe oră',
+  'form.day': 'Toată ziua (plată unică)',
+  'form.hours': 'Număr de ore',
+  'form.adults': 'Adulți',
+  'form.kids': 'Copii (jumătate de preț)',
+  'form.name': 'Nume',
+  'form.email': 'Email',
+  'form.phone': 'Telefon',
+  'form.notes': 'Observații (opțional)',
+  'form.total': 'Preț estimat',
+  'form.submit': 'Trimite rezervarea',
+  'form.save': 'Salvează modificările',
+  'form.sending': 'Se trimite…',
+  'err.generic': 'Ceva nu a mers. Încearcă din nou.',
+  'err.date': 'Alege o dată care nu este în trecut.',
+  'err.contact': 'Verifică numele, emailul și telefonul.',
+  'err.guests': 'Verifică numărul de oaspeți.',
+
+  'view.created': 'Rezervarea a fost trimisă. Ți-am trimis și un email de confirmare.',
+  'view.updated': 'Modificările au fost salvate.',
+  'view.title': 'Rezervarea ta',
+  'view.edit': 'Modifică rezervarea',
+  'view.notfound': 'Nu am găsit această rezervare.',
+
+  'email.subject.created': 'Rezervarea ta la Lacul Liniștii',
+  'email.subject.updated': 'Rezervarea ta a fost modificată',
+  'email.hello': 'Salut, {name}!',
+  'email.created': 'Am primit rezervarea ta. Mai jos sunt detaliile.',
+  'email.updated': 'Am salvat modificările tale. Mai jos sunt detaliile actualizate.',
+  'email.button': 'Vezi sau modifică rezervarea',
+  'email.fallback': 'Dacă butonul nu funcționează, copiază acest link:',
+} as const;
+
+type Key = keyof typeof ro;
+
+const ru: Record<Key, string> = {
+  'site.name': 'Lacul Liniștii',
+  'site.tagline': 'Частный пруд для вашего праздника',
+  'nav.reserve': 'Забронировать',
+
+  'hero.title': 'Ваш пруд — ваш день.',
+  'hero.text': 'Всё готово, вам остаётся только пригласить гостей. Домик, мангал и свежая рыба на берегу чистого и тихого пруда на севере Молдовы.',
+  'hero.cta': 'Забронировать день',
+  'hero.from': 'От {price} лей в час с человека',
+
+  'features.title': 'Почему Lacul Liniștii',
+  'f1.title': 'Тишина', 'f1.text': 'Одна компания на одну бронь. Без толпы и спешки.',
+  'f2.title': 'Чистота', 'f2.text': 'Ухоженная территория, чистый домик, место для мытья рук.',
+  'f3.title': 'Гостеприимство', 'f3.text': 'Отвечаем лично и встречаем вас у ворот.',
+  'f4.title': 'Местный вкус', 'f4.text': 'Жареная рыба, мамалыга, клубника с шоколадом — как дома.',
+
+  'cta.title': 'Выбираем день?',
+  'cta.text': 'Укажите дату и число гостей. Цена посчитается сразу, остальное — наша забота.',
+  'footer.location': 'Липканы · Бричанский район, Молдова',
+
+  'reserve.title': 'Забронировать пруд',
+  'reserve.intro': 'Заполните форму, и мы пришлём подтверждение на почту. Бронь можно изменить в любой момент по ссылке из письма.',
+  'form.date': 'Дата',
+  'form.tariff': 'Тариф',
+  'form.hourly': 'Почасовой',
+  'form.day': 'Весь день (разовая оплата)',
+  'form.hours': 'Количество часов',
+  'form.adults': 'Взрослые',
+  'form.kids': 'Дети (полцены)',
+  'form.name': 'Имя',
+  'form.email': 'Email',
+  'form.phone': 'Телефон',
+  'form.notes': 'Пожелания (необязательно)',
+  'form.total': 'Ориентировочная цена',
+  'form.submit': 'Отправить бронь',
+  'form.save': 'Сохранить изменения',
+  'form.sending': 'Отправляем…',
+  'err.generic': 'Что-то пошло не так. Попробуйте ещё раз.',
+  'err.date': 'Выберите дату не в прошлом.',
+  'err.contact': 'Проверьте имя, email и телефон.',
+  'err.guests': 'Проверьте количество гостей.',
+
+  'view.created': 'Бронь отправлена. Мы также отправили вам письмо с подтверждением.',
+  'view.updated': 'Изменения сохранены.',
+  'view.title': 'Ваша бронь',
+  'view.edit': 'Изменить бронь',
+  'view.notfound': 'Мы не нашли эту бронь.',
+
+  'email.subject.created': 'Ваша бронь в Lacul Liniștii',
+  'email.subject.updated': 'Ваша бронь изменена',
+  'email.hello': 'Здравствуйте, {name}!',
+  'email.created': 'Мы получили вашу бронь. Ниже — детали.',
+  'email.updated': 'Мы сохранили ваши изменения. Ниже — обновлённые детали.',
+  'email.button': 'Посмотреть или изменить бронь',
+  'email.fallback': 'Если кнопка не работает, скопируйте эту ссылку:',
+};
+
+const en: Record<Key, string> = {
+  'site.name': 'Lacul Liniștii',
+  'site.tagline': 'A private lake for your unforgettable day',
+  'nav.reserve': 'Reserve',
+
+  'hero.title': 'Your lake, your day.',
+  'hero.text': 'Everything is ready, you only bring the guests. A hut, a grill and fresh fish by a clean, peaceful lake in northern Moldova.',
+  'hero.cta': 'Reserve your day',
+  'hero.from': 'From {price} lei per person per hour',
+
+  'features.title': 'Why Lacul Liniștii',
+  'f1.title': 'Calm', 'f1.text': 'One group per booking. No crowds, no rush.',
+  'f2.title': 'Cleanliness', 'f2.text': 'Tidy grounds, a clean hut and a hand-washing station.',
+  'f3.title': 'Hospitality', 'f3.text': 'We reply personally and welcome you at the gate.',
+  'f4.title': 'Local taste', 'f4.text': 'Fried fish, polenta, strawberries with chocolate, made the home way.',
+
+  'cta.title': 'Ready to pick your day?',
+  'cta.text': 'Tell us the date and how many guests are coming. The price is calculated instantly, and we take care of the rest.',
+  'footer.location': 'Lipcani · Briceni, Moldova',
+
+  'reserve.title': 'Reserve the lake',
+  'reserve.intro': 'Fill in the form and we will email you a confirmation. You can edit your reservation any time from that email.',
+  'form.date': 'Date',
+  'form.tariff': 'Tariff',
+  'form.hourly': 'Hourly',
+  'form.day': 'Whole day (one payment)',
+  'form.hours': 'Hours',
+  'form.adults': 'Adults',
+  'form.kids': 'Children (half price)',
+  'form.name': 'Name',
+  'form.email': 'Email',
+  'form.phone': 'Phone',
+  'form.notes': 'Notes (optional)',
+  'form.total': 'Estimated price',
+  'form.submit': 'Send reservation',
+  'form.save': 'Save changes',
+  'form.sending': 'Sending…',
+  'err.generic': 'Something went wrong. Please try again.',
+  'err.date': 'Please choose a date that is not in the past.',
+  'err.contact': 'Please check your name, email and phone.',
+  'err.guests': 'Please check the number of guests.',
+
+  'view.created': 'Your reservation was sent. We also emailed you a confirmation.',
+  'view.updated': 'Your changes were saved.',
+  'view.title': 'Your reservation',
+  'view.edit': 'Edit reservation',
+  'view.notfound': 'We could not find this reservation.',
+
+  'email.subject.created': 'Your reservation at Lacul Liniștii',
+  'email.subject.updated': 'Your reservation was updated',
+  'email.hello': 'Hello {name}!',
+  'email.created': 'We received your reservation. The details are below.',
+  'email.updated': 'We saved your changes. The updated details are below.',
+  'email.button': 'View or edit your reservation',
+  'email.fallback': 'If the button does not work, copy this link:',
+};
+
+const ui: Record<Lang, Record<Key, string>> = { ro, ru, en };
+
+export function useTranslations(lang: Lang) {
+  return (key: Key, vars: Record<string, string | number> = {}) => {
+    let text: string = ui[lang]?.[key] ?? ro[key] ?? key;
+    for (const [k, v] of Object.entries(vars)) text = text.replaceAll(`{${k}}`, String(v));
+    return text;
+  };
+}

@@ -1,8 +1,10 @@
+
 ---
 interface Slide {
   src: string;
   alt: string;
   caption?: string;
+  objectPosition?: string;
 }
 
 interface Props {
@@ -17,7 +19,12 @@ const { slides, intervalMs = 5000 } = Astro.props;
   <div class="track" data-track tabindex="0" aria-roledescription="carousel">
     {slides.map((s) => (
       <figure class="slide">
-        <img src={s.src} alt={s.alt} loading="lazy" />
+        <img
+          src={s.src}
+          alt={s.alt}
+          loading="lazy"
+          style={`object-position: center ${s.objectPosition ?? '50%'}`}
+        />
         {s.caption && <figcaption class="caption">{s.caption}</figcaption>}
       </figure>
     ))}
@@ -112,6 +119,7 @@ const { slides, intervalMs = 5000 } = Astro.props;
     box-shadow: var(--shadow-md);
     background: var(--color-forest);
   }
+
   .track {
     display: flex;
     overflow-x: auto;
@@ -120,6 +128,7 @@ const { slides, intervalMs = 5000 } = Astro.props;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
+
   .track::-webkit-scrollbar { display: none; }
 
   .slide {
@@ -130,11 +139,13 @@ const { slides, intervalMs = 5000 } = Astro.props;
     aspect-ratio: 4 / 3;
     max-height: 520px;
   }
+
   .slide img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
+
   .caption {
     position: absolute;
     inset-inline: 0;
@@ -145,7 +156,7 @@ const { slides, intervalMs = 5000 } = Astro.props;
     background: linear-gradient(transparent, rgb(22 46 32 / 0.78));
   }
 
-    .arrow {
+  .arrow {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
@@ -162,6 +173,7 @@ const { slides, intervalMs = 5000 } = Astro.props;
     box-shadow: var(--shadow-sm);
     transition: background var(--transition), transform var(--transition);
   }
+
   .arrow svg {
     width: 55%;
     height: 55%;
@@ -171,7 +183,12 @@ const { slides, intervalMs = 5000 } = Astro.props;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .arrow:hover { background: var(--color-cream); transform: translateY(-50%) scale(1.05); }
+
+  .arrow:hover {
+    background: var(--color-cream);
+    transform: translateY(-50%) scale(1.05);
+  }
+
   .prev { left: var(--space-2); }
   .next { right: var(--space-2); }
 
@@ -187,6 +204,7 @@ const { slides, intervalMs = 5000 } = Astro.props;
     background: rgb(22 46 32 / 0.45);
     backdrop-filter: blur(4px);
   }
+
   .dot {
     width: 8px;
     height: 8px;
@@ -197,6 +215,7 @@ const { slides, intervalMs = 5000 } = Astro.props;
     cursor: pointer;
     transition: width var(--transition), background var(--transition);
   }
+
   .dot[aria-current='true'] {
     width: 22px;
     background: var(--color-cream);
@@ -206,7 +225,8 @@ const { slides, intervalMs = 5000 } = Astro.props;
     .carousel { border-radius: var(--radius-lg); }
     .slide { aspect-ratio: 16 / 9; }
     .caption { padding: var(--space-6) var(--space-5) var(--space-7); }
-    .arrow { width: 42px; height: 42px; }    .prev { left: var(--space-4); }
+    .arrow { width: 42px; height: 42px; }
+    .prev { left: var(--space-4); }
     .next { right: var(--space-4); }
     .dots { bottom: var(--space-4); }
     .dot { width: 10px; height: 10px; }

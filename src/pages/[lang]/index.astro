@@ -16,11 +16,17 @@ const t = useTranslations(lang);
 const features = ['f1', 'f2', 'f3', 'f4'] as const;
 
 const photos = [
-  { src: '/images/area-2.jpg', alt: 'View across the water' },
-  { src: '/images/area-4.jpg', alt: 'Shaded seating area' },
-  { src: '/images/area-5.jpg', alt: 'Shaded seating area' },
+  { src: '/images/humans/dad.jpeg', alt: 'View across the water', objectPosition: '15%', },
+  // { src: '/images/humans/kids.jpeg', alt: 'View across the water', objectPosition: '30%', },
+  { src: '/images/humans/fog.jpeg', alt: 'View across the water' },
+  { src: '/images/humans/kid.jpeg', alt: 'View across the water', objectPosition: '35%', },
+  // { src: '/images/humans/man-with-fish-on-lake.jpeg', alt: 'View across the water', objectPosition: '39%', },
+  // { src: '/images/area-2.jpg', alt: 'View across the water' },
+  // { src: '/images/area-4.jpg', alt: 'Shaded seating area' },
+  // { src: '/images/area-5.jpg', alt: 'Shaded seating area' },
   { src: '/images/area-6.jpg', alt: 'Shaded seating area' },
 ];
+
 ---
 <Layout lang={lang}>
   <section class="hero">

@@ -531,10 +531,10 @@ const drinks = items.filter((i) => i.category === 'drink');
     line-height: 1.75;
     color: var(--color-text);
   }
-  .ingredients-list li {
+  :global(.ingredients-list li) {
     display: inline;
   }
-  .ingredients-list li:not(:last-child)::after {
+  :global(.ingredients-list li:not(:last-child)::after) {
     content: '';
     display: inline-block;
     width: 5px;

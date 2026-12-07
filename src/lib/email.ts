@@ -84,10 +84,11 @@ export async function notifyCustomer(r: ReservationRow, kind: 'created' | 'updat
     <p style="margin:0 0 12px">${esc(t(kind === 'created' ? 'email.created' : 'email.updated'))}</p>
     ${detailsTable(r, r.lang)}
     ${reservationMenuTable(r, r.lang)}
+    <p style="margin:12px 0 0">${esc(t('email.thanks'))}</p>
     ${button(url, t('email.button'))}
     <p style="font-size:12px;line-height:18px;color:#666;margin:0;${WRAP}">${esc(t('email.fallback'))}<br><a href="${url}" style="color:${C.lake};word-break:break-all">${url}</a></p>
     <p style="font-size:12px;line-height:18px;color:#666;margin:12px 0 0">${esc(t('email.contact'))} <a href="tel:${esc(ownerPhone)}" style="color:${C.lake}">${esc(ownerPhone)}</a>.</p>
-    <p style="margin:12px 0 0">${esc(t('email.thanks'))}</p>`);
+    `);
   return send(r.email, t(kind === 'created' ? 'email.subject.created' : 'email.subject.updated'), html);
 }
 

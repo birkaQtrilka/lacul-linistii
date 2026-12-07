@@ -142,6 +142,7 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
                           min="0"
                           max="99"
                           value={quantity}
+                          data-menu-price={item.price}
                           data-menu-item-id={item.id}
                           aria-label={`${t('form.quantity')}: ${item.name}`}
                         />
@@ -217,6 +218,22 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
     selectedCountEl.classList.toggle('has-items', count > 0);
   };
 
+  const read = () => {
+    const tariff = form.querySelector<HTMLInputElement>('input[name="tariff"]:checked')!.value as Tariff;
+    return { tariff, hours: Number(field('hours').value) || 0, people: Number(field('people').value) || 0 };
+  };
+  const readPricedMenuItems = () => Array.from(form.querySelectorAll<HTMLInputElement>('[data-menu-item-id]'))
+    .map((input) => ({
+      unitPrice: Number(input.dataset.menuPrice),
+      quantity: clampQty(Number(input.value)),
+    }))
+    .filter((item) => item.quantity > 0);
+  const update = () => {
+    const r = read();
+    hoursWrap.hidden = r.tariff === 'day';
+    totalEl.textContent = `${calculatePrice(r, readPricedMenuItems())} ${form.dataset.currency}`;
+  };
+
   form.querySelectorAll<HTMLElement>('[data-menu-card]').forEach((card) => {
     const check = card.querySelector<HTMLInputElement>('[data-menu-check]')!;
     const qtyInput = card.querySelector<HTMLInputElement>('[data-menu-item-id]')!;
@@ -225,6 +242,7 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
       const current = clampQty(Number(qtyInput.value));
       syncCard(card, check.checked ? Math.max(1, current) : 0);
       syncSelectedCounter();
+      update();
     });
 
     card.querySelectorAll<HTMLButtonElement>('[data-qty-step]').forEach((btn) => {
@@ -233,33 +251,28 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
         const current = clampQty(Number(qtyInput.value));
         syncCard(card, current + step);
         syncSelectedCounter();
+        update();
       });
     });
 
     qtyInput.addEventListener('input', () => {
       syncCard(card, Number(qtyInput.value), false);
       syncSelectedCounter();
+      update();
     });
 
     qtyInput.addEventListener('change', () => {
       syncCard(card, Number(qtyInput.value), true);
       syncSelectedCounter();
+      update();
     });
   });
 
-  const read = () => {
-    const tariff = form.querySelector<HTMLInputElement>('input[name="tariff"]:checked')!.value as Tariff;
-    return { tariff, hours: Number(field('hours').value) || 0, people: Number(field('people').value) || 0 };
-  };
   const readMenuItems = () => Array.from(form.querySelectorAll<HTMLInputElement>('[data-menu-item-id]'))
     .map((input) => ({ id: input.dataset.menuItemId!, quantity: clampQty(Number(input.value)) }))
     .filter((item) => item.quantity > 0);
-  const update = () => {
-    const r = read();
-    hoursWrap.hidden = r.tariff === 'day';
-    totalEl.textContent = `${calculatePrice(r)} ${form.dataset.currency}`;
-  };
-  form.addEventListener('input', update);
+  form.querySelectorAll<HTMLInputElement>('input[name="tariff"], input[name="hours"]')
+    .forEach((input) => input.addEventListener('input', update));
   update();
   syncSelectedCounter();
 
@@ -301,25 +314,18 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
   /* Foldout menu section */
   .order-menu {
     margin-block: var(--space-5);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--color-cream) 35%, #fff);
-    overflow: hidden;
   }
   .order-menu-summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
+    padding: 0;
     cursor: pointer;
     list-style: none;
     user-select: none;
   }
   .order-menu-summary::-webkit-details-marker { display: none; }
-  .order-menu-summary:hover {
-    background: color-mix(in srgb, var(--color-cream) 65%, #fff);
-  }
   .order-menu-title {
     font-family: var(--font-heading);
     font-size: var(--text-xl);
@@ -333,19 +339,13 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
     flex-shrink: 0;
   }
   .menu-counter-pill {
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-pill);
-    border: var(--border-width) solid var(--color-border);
-    background: #fff;
     color: var(--color-text-muted);
     font-size: var(--text-sm);
     font-weight: var(--weight-strong);
     white-space: nowrap;
   }
   .menu-counter-pill.has-items {
-    border-color: var(--color-primary);
-    background: var(--color-primary);
-    color: var(--color-cream);
+    color: var(--color-primary);
   }
   .foldout-chevron {
     color: var(--color-text-muted);
@@ -355,9 +355,7 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
     transform: rotate(180deg);
   }
   .order-menu-body {
-    padding: var(--space-3) var(--space-4) var(--space-4);
-    border-top: var(--border-width) solid var(--color-border);
-    background: var(--color-bg);
+    /* padding: var(--space-3) var(--space-4) var(--space-4); */
   }
   .order-menu-intro {
     color: var(--color-text-muted);
@@ -412,21 +410,24 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
     top: var(--space-2);
     right: var(--space-2);
     z-index: 2;
-    padding: 4px;
-    border-radius: var(--radius-md);
-    background: rgb(255 255 255 / 0.92);
-    box-shadow: var(--shadow-sm);
     display: inline-flex;
   }
   .menu-card-check {
-    width: 18px;
-    height: 18px;
+    width: 24px;
+    height: 24px;
     min-height: 0;
     margin: 0;
     padding: 0;
     cursor: pointer;
-    accent-color: var(--color-primary);
+    appearance: none;
+    border: 3px solid var(--color-primary);
+    border-radius: 3px;
+    background: var(--color-cream);
     display: block;
+  }
+  .menu-card-check:checked {
+    background-color: var(--color-primary);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3 3 7-7' fill='none' stroke='%23F5F0E4' stroke-width='2'/%3E%3C/svg%3E");
   }
 
   .menu-card-select {
@@ -488,9 +489,9 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
     height: 32px;
     min-height: 32px;
     padding: 0;
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: #fff;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
     color: var(--color-primary);
     font-size: var(--text-lg);
     font-weight: var(--weight-strong);
@@ -500,12 +501,9 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
-    transition: background var(--transition), border-color var(--transition);
+    transition: color var(--transition);
   }
-  .qty-btn:hover:not(:disabled) {
-    border-color: var(--color-primary);
-    background: color-mix(in srgb, var(--color-cream) 50%, #fff);
-  }
+  .qty-btn:hover:not(:disabled) { color: var(--color-lake); }
   .qty-btn:disabled {
     opacity: 0.4;
     cursor: not-allowed;
@@ -517,10 +515,20 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
     min-height: 32px;
     padding: 0 var(--space-1);
     margin: 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    line-height: 1;
     text-align: center;
     font-weight: var(--weight-strong);
     font-size: var(--text-sm);
     -moz-appearance: textfield;
+  }
+  .qty-input:focus {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
   }
   .qty-input::-webkit-outer-spin-button,
   .qty-input::-webkit-inner-spin-button {

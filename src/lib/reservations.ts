@@ -118,9 +118,9 @@ function makeToken() {
 export async function createReservation(db: D1Database, v: ReservationInput): Promise<SaveResult<ReservationRow>> {
   const id = crypto.randomUUID();
   const token = makeToken();
-  const total = calculatePrice(v);
   const items = await resolveMenuSelections(db, v.menuItems, v.lang);
   if (!items) return { ok: false, error: 'menu' };
+  const total = calculatePrice(v, items);
   const reservationStatement = db
     .prepare(`INSERT INTO reservations (id, token, date, tariff, hours, adults, kids, total_price, name, email, phone, notes, lang)
               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
@@ -169,7 +169,7 @@ export async function updateReservation(db: D1Database, token: string, v: Reserv
       unitPrice: item.unit_price,
       quantity: item.quantity,
     }));
-  const total = calculatePrice(v);
+  const total = calculatePrice(v, items.concat(unavailableItems));
   const reservationId = await db.prepare('SELECT id FROM reservations WHERE token = ?').bind(token).first<{ id: string }>();
   if (!reservationId) return { ok: true, value: null };
   const updateStatement = db

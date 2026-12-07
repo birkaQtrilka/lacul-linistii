@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { htmlLocale, useTranslations, type Lang } from '../i18n/ui';
 import { pricing } from '../config/pricing';
+import { ownerPhone } from '../config/contact';
 import type { ReservationRow } from './reservations';
 
 const esc = (s: string) =>
@@ -34,8 +35,7 @@ function detailsTable(r: ReservationRow, lang: Lang) {
   const rows: [string, string][] = [
     [t('form.date'), date],
     [t('form.tariff'), r.tariff === 'day' ? t('form.day') : `${t('form.hourly')}, ${r.hours} h`],
-    [t('form.adults'), String(r.adults)],
-    [t('form.kids'), String(r.kids)],
+    [t('form.people'), String(r.people)],
     [t('form.total'), `${r.total_price} ${pricing.currencyLabel}`],
     [t('form.name'), r.name],
     [t('form.phone'), r.phone],
@@ -69,16 +69,19 @@ export async function notifyCustomer(r: ReservationRow, kind: 'created' | 'updat
     <p style="margin:0 0 12px">${esc(t(kind === 'created' ? 'email.created' : 'email.updated'))}</p>
     ${detailsTable(r, r.lang)}
     ${button(url, t('email.button'))}
-    <p style="font-size:12px;line-height:18px;color:#666;margin:0;${WRAP}">${esc(t('email.fallback'))}<br><a href="${url}" style="color:${C.lake};word-break:break-all">${url}</a></p>`);
+    <p style="margin:12px 0 0">${esc(t('email.thanks'))}</p>
+    <p style="font-size:12px;line-height:18px;color:#666;margin:0;${WRAP}">${esc(t('email.fallback'))}<br><a href="${url}" style="color:${C.lake};word-break:break-all">${url}</a></p>
+    <p style="font-size:12px;line-height:18px;color:#666;margin:12px 0 0">${esc(t('email.contact'))} <a href="tel:${esc(ownerPhone)}" style="color:${C.lake}">${esc(ownerPhone)}</a>.</p>
+    `);
   return send(r.email, t(kind === 'created' ? 'email.subject.created' : 'email.subject.updated'), html);
 }
 
 // The owner email is always in Romanian
 export async function notifyOwner(r: ReservationRow, kind: 'created' | 'updated') {
-  const subject = `${kind === 'created' ? 'Rezervare nouă' : 'Rezervare modificată'}: ${r.date} · ${r.name} (${r.adults}+${r.kids})`;
+  const subject = `${kind === 'created' ? 'Rezervare nouă' : 'Rezervare modificată'}: ${r.date} · ${r.name} (${r.people})`;
   const html = wrap(`
     <p style="margin:0 0 12px">${kind === 'created' ? 'A intrat o rezervare nouă.' : 'Clientul a modificat rezervarea.'}</p>
     ${detailsTable(r, 'ro')}
-    <p style="font-size:12px;color:#666;margin:0">Răspunde la acest email pentru a scrie direct clientului.</p>`);
+    <p style="font-size:12px;color:#666;margin:0">Răspunde la acest email pentru a scrie direct clientului. Telefon proprietar: <a href="tel:${esc(ownerPhone)}" style="color:${C.lake}">${esc(ownerPhone)}</a>.</p>`);
   return send(env.OWNER_EMAIL, subject, html, r.email);
 }

@@ -6,26 +6,28 @@ export const isLang = (x: unknown): x is Lang => typeof x === 'string' && x in l
 
 const ro = {
   'site.name': 'Lacul Liniștii',
-  'site.tagline': 'Baltă privată pentru ziua ta de neuitat',
+  'site.tagline': 'Lac privat pentru ziua ta de neuitat',
   'nav.reserve': 'Rezervă',
 
   'hero.title': 'Lacul tău, ziua ta.',
-  'hero.text': 'Totul este pregătit, tu aduci doar oaspeții. Căsuță, grătar și pește proaspăt, pe malul unei bălți curate și liniștite din nordul Moldovei.',
+  'hero.text': 'Totul este pregătit, tu aduci doar oaspeții. Căsuță, grătar și pește proaspăt, pe malul unui lac curat și liniștit din nordul Moldovei.',
   'hero.cta': 'Rezervă ziua ta',
-  'hero.from': 'De la {price} lei pe oră de persoană',
+  'hero.from': 'De la {price} lei pe oră',
+  'hero.call': 'sau sună la:',
 
   'features.title': 'De ce Lacul Liniștii',
   'f1.title': 'Liniște', 'f1.text': 'O singură companie pe rezervare. Fără aglomerație, fără grabă.',
-  'f2.title': 'Curățenie', 'f2.text': 'Teren îngrijit, căsuță curată, loc pentru spălat pe mâini.',
+  'f2.title': 'Curățenie', 'f2.text': 'Teren îngrijit, căsuță curată.',
   'f3.title': 'Ospitalitate', 'f3.text': 'Îți răspundem personal și te întâmpinăm la poartă.',
-  'f4.title': 'Gust local', 'f4.text': 'Pește prăjit, mămăligă, căpșuni cu ciocolată, gătite ca acasă.',
+  'f4.title': 'Gust local', 'f4.text': 'Pește prăjit, mămăligă, căpșuni cu ciocolată, gătite de noi.',
 
   'cta.title': 'Gata să alegi ziua?',
   'cta.text': 'Spune-ne data și câți oaspeți vin. Calculăm prețul pe loc, iar noi ne ocupăm de restul.',
   'video.title': 'Vezi lacul în viața reală',
-  'video.text': 'Așa arată o zi la noi: apă liniștită, căsuță, grătarul și oaspeți bucuroși.',
+  'video.text': 'Așa arată o zi la noi: atmosferă liniștită, căsuță, grătar și oaspeți bucuroși.',
   'video.play': 'Redă videoclipul',
   'footer.location': 'Lipcani · Briceni, Moldova',
+  'footer.call': 'Telefon:',
 
   'reserve.title': 'Rezervă lacul',
   'reserve.intro': 'Completează formularul și îți trimitem o confirmare pe email. Poți modifica rezervarea oricând din acel email.',
@@ -34,8 +36,7 @@ const ro = {
   'form.hourly': 'Pe oră',
   'form.day': 'Toată ziua (plată unică)',
   'form.hours': 'Număr de ore',
-  'form.adults': 'Adulți',
-  'form.kids': 'Copii (jumătate de preț)',
+  'form.people': 'Număr de persoane',
   'form.name': 'Nume',
   'form.email': 'Email',
   'form.phone': 'Telefon',
@@ -62,42 +63,46 @@ const ro = {
   'email.updated': 'Am salvat modificările tale. Mai jos sunt detaliile actualizate.',
   'email.button': 'Vezi sau modifică rezervarea',
   'email.fallback': 'Dacă butonul nu funcționează, copiază acest link:',
+  'email.contact': 'Ai întrebări? Sună-ne la',
+  'email.thanks': 'Vă așteptăm cu drag!',
 } as const;
 
 type Key = keyof typeof ro;
 
+
 const ru: Record<Key, string> = {
   'site.name': 'Lacul Liniștii',
-  'site.tagline': 'Частный пруд для вашего праздника',
+  'site.tagline': 'Частное озеро для вашего незабываемого дня',
   'nav.reserve': 'Забронировать',
 
-  'hero.title': 'Ваш пруд — ваш день.',
-  'hero.text': 'Всё готово, вам остаётся только пригласить гостей. Домик, мангал и свежая рыба на берегу чистого и тихого пруда на севере Молдовы.',
+  'hero.title': 'Ваше озеро — ваш день.',
+  'hero.text': 'Всё готово, вам остаётся только пригласить гостей. Коттедж, мангал и свежая рыба на берегу чистого и тихого озера на севере Молдовы.',
   'hero.cta': 'Забронировать день',
-  'hero.from': 'От {price} лей в час с человека',
+  'hero.from': 'От {price} лей в час',
+  'hero.call': 'или позвоните:',
 
   'features.title': 'Почему Lacul Liniștii',
   'f1.title': 'Тишина', 'f1.text': 'Одна компания на одну бронь. Без толпы и спешки.',
-  'f2.title': 'Чистота', 'f2.text': 'Ухоженная территория, чистый домик, место для мытья рук.',
+  'f2.title': 'Чистота', 'f2.text': 'Ухоженная территория, чистый коттедж, место для мытья рук.',
   'f3.title': 'Гостеприимство', 'f3.text': 'Отвечаем лично и встречаем вас у ворот.',
   'f4.title': 'Местный вкус', 'f4.text': 'Жареная рыба, мамалыга, клубника с шоколадом — как дома.',
 
   'cta.title': 'Выбираем день?',
   'cta.text': 'Укажите дату и число гостей. Цена посчитается сразу, остальное — наша забота.',
-  'video.title': 'Посмотрите пруд вживую',
-  'video.text': 'Так выглядит день у нас: тихая вода, домик, мангал и довольные гости.',
+  'video.title': 'Посмотрите озеро вживую',
+  'video.text': 'Так выглядит день у нас: тихая вода, коттедж, мангал и довольные гости.',
   'video.play': 'Смотреть видео',
   'footer.location': 'Липканы · Бричанский район, Молдова',
+  'footer.call': 'Телефон:',
 
-  'reserve.title': 'Забронировать пруд',
+  'reserve.title': 'Забронировать озеро',
   'reserve.intro': 'Заполните форму, и мы пришлём подтверждение на почту. Бронь можно изменить в любой момент по ссылке из письма.',
   'form.date': 'Дата',
   'form.tariff': 'Тариф',
   'form.hourly': 'Почасовой',
   'form.day': 'Весь день (разовая оплата)',
   'form.hours': 'Количество часов',
-  'form.adults': 'Взрослые',
-  'form.kids': 'Дети (полцены)',
+  'form.people': 'Количество гостей',
   'form.name': 'Имя',
   'form.email': 'Email',
   'form.phone': 'Телефон',
@@ -124,7 +129,11 @@ const ru: Record<Key, string> = {
   'email.updated': 'Мы сохранили ваши изменения. Ниже — обновлённые детали.',
   'email.button': 'Посмотреть или изменить бронь',
   'email.fallback': 'Если кнопка не работает, скопируйте эту ссылку:',
+  'email.contact': 'Есть вопросы? Позвоните нам:',
+  'email.thanks': 'Будем рады вас видеть!',
 };
+
+
 
 const en: Record<Key, string> = {
   'site.name': 'Lacul Liniștii',
@@ -132,22 +141,24 @@ const en: Record<Key, string> = {
   'nav.reserve': 'Reserve',
 
   'hero.title': 'Your lake, your day.',
-  'hero.text': 'Everything is ready, you only bring the guests. A hut, a grill and fresh fish by a clean, peaceful lake in northern Moldova.',
+  'hero.text': 'Everything is ready, you only bring the guests. A cottage, a grill and fresh fish by a clean, peaceful lake in northern Moldova.',
   'hero.cta': 'Reserve your day',
-  'hero.from': 'From {price} lei per person per hour',
+  'hero.from': 'From {price} lei per hour',
+  'hero.call': 'or call at:',
 
   'features.title': 'Why Lacul Liniștii',
   'f1.title': 'Calm', 'f1.text': 'One group per booking. No crowds, no rush.',
-  'f2.title': 'Cleanliness', 'f2.text': 'Tidy grounds, a clean hut and a hand-washing station.',
+  'f2.title': 'Cleanliness', 'f2.text': 'Tidy grounds, a clean cottage and a hand-washing station.',
   'f3.title': 'Hospitality', 'f3.text': 'We reply personally and welcome you at the gate.',
   'f4.title': 'Local taste', 'f4.text': 'Fried fish, polenta, strawberries with chocolate, made the home way.',
 
   'cta.title': 'Ready to pick your day?',
   'cta.text': 'Tell us the date and how many guests are coming. The price is calculated instantly, and we take care of the rest.',
   'video.title': 'See the lake in real life',
-  'video.text': 'This is what a day here looks like: calm water, the hut, the grill and happy guests.',
+  'video.text': 'This is what a day here looks like: calm water, the cottage, the grill and happy guests.',
   'video.play': 'Play the video',
   'footer.location': 'Lipcani · Briceni, Moldova',
+  'footer.call': 'Phone:',
 
   'reserve.title': 'Reserve the lake',
   'reserve.intro': 'Fill in the form and we will email you a confirmation. You can edit your reservation any time from that email.',
@@ -156,8 +167,7 @@ const en: Record<Key, string> = {
   'form.hourly': 'Hourly',
   'form.day': 'Whole day (one payment)',
   'form.hours': 'Hours',
-  'form.adults': 'Adults',
-  'form.kids': 'Children (half price)',
+  'form.people': 'Number of people',
   'form.name': 'Name',
   'form.email': 'Email',
   'form.phone': 'Phone',
@@ -184,7 +194,10 @@ const en: Record<Key, string> = {
   'email.updated': 'We saved your changes. The updated details are below.',
   'email.button': 'View or edit your reservation',
   'email.fallback': 'If the button does not work, copy this link:',
+  'email.contact': 'Questions? Call us at',
+  'email.thanks': 'We look forward to welcoming you!',
 };
+
 
 const ui: Record<Lang, Record<Key, string>> = { ro, ru, en };
 

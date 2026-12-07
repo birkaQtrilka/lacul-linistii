@@ -11,8 +11,7 @@ const v = {
   date: initial?.date ?? '',
   tariff: initial?.tariff ?? pricing.defaults.tariff,
   hours: initial?.hours || pricing.defaults.hours,
-  adults: initial?.adults ?? pricing.defaults.adults,
-  kids: initial?.kids ?? pricing.defaults.kids,
+  people: initial?.people ?? pricing.defaults.people,
   name: initial?.name ?? '', email: initial?.email ?? '', phone: initial?.phone ?? '', notes: initial?.notes ?? '',
 };
 const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err.contact'), guests: t('err.guests') };
@@ -40,12 +39,8 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
   <label class="field" id="hours-wrap"><span>{t('form.hours')}</span>
     <input type="number" name="hours" value={v.hours} min={pricing.minHours} max={pricing.maxHours} /></label>
 
-  <div class="row">
-    <label class="field"><span>{t('form.adults')}</span>
-      <input type="number" name="adults" value={v.adults} min="1" max={pricing.maxGuests} required /></label>
-    <label class="field"><span>{t('form.kids')}</span>
-      <input type="number" name="kids" value={v.kids} min="0" max={pricing.maxGuests} required /></label>
-  </div>
+  <label class="field"><span>{t('form.people')}</span>
+    <input type="number" name="people" value={v.people} min="1" max={pricing.maxGuests} required /></label>
 
   <label class="field"><span>{t('form.name')}</span><input type="text" name="name" value={v.name} required maxlength="100" autocomplete="name" /></label>
   <label class="field"><span>{t('form.email')}</span><input type="email" name="email" value={v.email} required autocomplete="email" /></label>
@@ -77,7 +72,7 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
 
   const read = () => {
     const tariff = form.querySelector<HTMLInputElement>('input[name="tariff"]:checked')!.value as Tariff;
-    return { tariff, hours: Number(field('hours').value) || 0, adults: Number(field('adults').value) || 0, kids: Number(field('kids').value) || 0 };
+    return { tariff, hours: Number(field('hours').value) || 0, people: Number(field('people').value) || 0 };
   };
   const update = () => {
     const r = read();
@@ -119,14 +114,6 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
 </script>
 
 <style>
-  .row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-4);
-    margin-bottom: var(--space-4);
-  }
-  .row .field { margin-bottom: 0; }
-
   .choices { display: flex; flex-direction: column; gap: var(--space-2); }
   .choice {
     display: flex;
@@ -172,11 +159,6 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
   .submit-btn { width: 100%; }
 
   @media (min-width: 480px) {
-    .row {
-      grid-template-columns: 1fr 1fr;
-      align-items: end;
-      margin-bottom: var(--space-5);
-    }
     .submit-btn { width: auto; }
   }
 </style>

@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import PhotoCarousel from '../../components/PhotoCarousel.astro';
 import { languages, useTranslations, type Lang } from '../../i18n/ui';
 import { pricing } from '../../config/pricing';
+import { ownerPhone } from '../../config/contact';
 import VideoBackdrop from '../../components/VideoBackdrop.astro';
 import VideoPlayer from '../../components/VideoPlayer.astro';
 import VideoSplit from '../../components/VideoSplit.astro';
@@ -29,7 +30,8 @@ const photos = [
       <p class="tagline">{t('site.tagline')}</p>
       <p class="lead">{t('hero.text')}</p>
       <a class="btn btn-accent hero-cta" href={`/${lang}/reserve`}>{t('hero.cta')}</a>
-      <p class="from label">{t('hero.from', { price: pricing.hourlyPerPerson })}</p>
+      <p class="call label">{t('hero.call')} <a href={`tel:${ownerPhone}`}>{ownerPhone}</a></p>
+      <p class="from label">{t('hero.from', { price: pricing.hourlyPerHour })}</p>
     </div>
   </section>
   
@@ -82,6 +84,8 @@ const photos = [
     text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
   }
   .hero .from { margin-top: var(--space-4); margin-bottom: 0; color: var(--color-wood); }
+  .hero .call { margin-top: var(--space-2); margin-bottom: 0; color: var(--color-wood); }
+  .hero .call a { color: inherit; }
   .hero .btn-accent { box-shadow: var(--shadow-md); }
   .hero-cta { width: 100%; }
 

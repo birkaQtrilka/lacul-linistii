@@ -2,6 +2,7 @@
 import '../styles/variables.css';
 import '../styles/global.css';
 import { languages, useTranslations, type Lang } from '../i18n/ui';
+import { ownerPhone } from '../config/contact';
 
 interface Props { title?: string; description?: string; lang: Lang }
 const { title, description, lang } = Astro.props;
@@ -52,6 +53,7 @@ const pageTitle = title ? `${title} Â· ${t('site.name')}` : `${t('site.name')} Â
         <p class="brand">{t('site.name')}</p>
         <p class="tagline">{t('site.tagline')}</p>
         <p class="label">{t('footer.location')}</p>
+        <p class="label">{t('footer.call')} <a href={`tel:${ownerPhone}`}>{ownerPhone}</a></p>
       </div>
     </footer>
   </body>
@@ -132,6 +134,7 @@ const pageTitle = title ? `${title} Â· ${t('site.name')}` : `${t('site.name')} Â
     justify-content: center;
   }
   .site-footer p { margin-bottom: var(--space-2); }
+  .site-footer a { color: inherit; }
 
   @media (min-width: 640px) {
     .bar { padding-block: var(--space-3); gap: var(--space-4); }

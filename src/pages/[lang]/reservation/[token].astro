@@ -32,7 +32,7 @@ const dateText = r ? new Date(r.date + 'T00:00:00').toLocaleDateString(htmlLocal
           <div class="card summary">
             <p><span class="label">{t('form.date')}</span><br /><strong>{dateText}</strong></p>
             <p><span class="label">{t('form.tariff')}</span><br /><strong>{r.tariff === 'day' ? t('form.day') : `${t('form.hourly')}, ${r.hours} h`}</strong></p>
-            <p><span class="label">{t('form.adults')} / {t('form.kids')}</span><br /><strong>{r.adults} / {r.kids}</strong></p>
+            <p><span class="label">{t('form.people')}</span><br /><strong>{r.people}</strong></p>
             <p><span class="label">{t('form.total')}</span><br /><strong>{r.total_price} {pricing.currencyLabel}</strong></p>
           </div>
           <h2 class="edit-title">{t('view.edit')}</h2>

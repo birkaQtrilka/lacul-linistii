@@ -3,7 +3,7 @@ import { calculatePrice, type Tariff } from './price';
 import { isLang, defaultLang, type Lang } from '../i18n/ui';
 
 export interface ReservationInput {
-  date: string; tariff: Tariff; hours: number; adults: number; kids: number;
+  date: string; tariff: Tariff; hours: number; people: number;
   name: string; email: string; phone: string; notes: string; lang: Lang;
 }
 export interface ReservationRow extends ReservationInput {
@@ -26,9 +26,8 @@ export function parseInput(raw: any): Parsed {
   const hours = tariff === 'day' ? 0 : int(raw.hours);
   if (tariff === 'hourly' && !(hours >= pricing.minHours && hours <= pricing.maxHours)) return { ok: false, error: 'generic' };
 
-  const adults = int(raw.adults);
-  const kids = int(raw.kids);
-  if (!(adults >= 1) || !(kids >= 0) || adults + kids > pricing.maxGuests) return { ok: false, error: 'guests' };
+  const people = int(raw.people);
+  if (!(people >= 1) || people > pricing.maxGuests) return { ok: false, error: 'guests' };
 
   const name = str(raw.name, 100);
   const email = str(raw.email, 200);
@@ -37,7 +36,7 @@ export function parseInput(raw: any): Parsed {
 
   return {
     ok: true,
-    value: { date, tariff, hours, adults, kids, name, email, phone, notes: str(raw.notes, 1000), lang: isLang(raw.lang) ? raw.lang : defaultLang },
+    value: { date, tariff, hours, people, name, email, phone, notes: str(raw.notes, 1000), lang: isLang(raw.lang) ? raw.lang : defaultLang },
   };
 }
 
@@ -54,14 +53,15 @@ export async function createReservation(db: D1Database, v: ReservationInput): Pr
   await db
     .prepare(`INSERT INTO reservations (id, token, date, tariff, hours, adults, kids, total_price, name, email, phone, notes, lang)
               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .bind(id, token, v.date, v.tariff, v.hours, v.adults, v.kids, total, v.name, v.email, v.phone, v.notes, v.lang)
+    .bind(id, token, v.date, v.tariff, v.hours, v.people, 0, total, v.name, v.email, v.phone, v.notes, v.lang)
     .run();
   return (await getReservation(db, token))!;
 }
 
 export async function getReservation(db: D1Database, token: string) {
   if (!/^[a-f0-9]{48}$/.test(token)) return null;
-  return db.prepare('SELECT * FROM reservations WHERE token = ?').bind(token).first<ReservationRow>();
+  // Keep the existing adult/child columns compatible while exposing one guest count.
+  return db.prepare('SELECT *, adults + kids AS people FROM reservations WHERE token = ?').bind(token).first<ReservationRow>();
 }
 
 export async function updateReservation(db: D1Database, token: string, v: ReservationInput) {
@@ -69,7 +69,7 @@ export async function updateReservation(db: D1Database, token: string, v: Reserv
   await db
     .prepare(`UPDATE reservations SET date=?, tariff=?, hours=?, adults=?, kids=?, total_price=?, name=?, email=?, phone=?, notes=?, lang=?, updated_at=datetime('now')
               WHERE token = ?`)
-    .bind(v.date, v.tariff, v.hours, v.adults, v.kids, total, v.name, v.email, v.phone, v.notes, v.lang, token)
+    .bind(v.date, v.tariff, v.hours, v.people, 0, total, v.name, v.email, v.phone, v.notes, v.lang, token)
     .run();
   return getReservation(db, token);
 }

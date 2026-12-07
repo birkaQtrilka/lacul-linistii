@@ -1,13 +1,17 @@
 ---
+import { env } from 'cloudflare:workers';
 import Layout from '../../layouts/Layout.astro';
 import ReservationForm from '../../components/ReservationForm.astro';
-import { languages, useTranslations, type Lang } from '../../i18n/ui';
+import { isLang, useTranslations } from '../../i18n/ui';
+import { listMenuItems, toLocalizedMenuItem } from '../../lib/menu';
 
-export function getStaticPaths() {
-  return Object.keys(languages).map((lang) => ({ params: { lang } }));
-}
-const lang = Astro.params.lang as Lang;
+export const prerender = false;
+
+const lang = Astro.params.lang;
+if (!isLang(lang)) return new Response(null, { status: 404 });
 const t = useTranslations(lang);
+const menuRows = await listMenuItems(env.DB, { onlyAvailable: true });
+const menuItems = menuRows.map((row) => toLocalizedMenuItem(row, lang));
 ---
 <Layout lang={lang} title={t('reserve.title')}>
   <section class="section reserve-page">
@@ -17,7 +21,7 @@ const t = useTranslations(lang);
         <h1>{t('reserve.title')}</h1>
         <p class="lead">{t('reserve.intro')}</p>
       </header>
-      <ReservationForm lang={lang} />
+      <ReservationForm lang={lang} menuItems={menuItems} />
     </div>
   </section>
 </Layout>

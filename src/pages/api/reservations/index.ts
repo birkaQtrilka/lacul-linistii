@@ -17,7 +17,9 @@ export const POST: APIRoute = async ({ request }) => {
   const parsed = parseInput(raw);
   if (!parsed.ok) return json({ error: parsed.error }, 400);
 
-  const reservation = await createReservation(env.DB, parsed.value);
+  const result = await createReservation(env.DB, parsed.value);
+  if (!result.ok) return json({ error: result.error }, 400);
+  const reservation = result.value;
 
   // A failed email must never lose the reservation (it is already saved)
   await Promise.allSettled([notifyOwner(reservation, 'created'), notifyCustomer(reservation, 'created')]);

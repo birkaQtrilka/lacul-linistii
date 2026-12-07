@@ -18,7 +18,9 @@ export const POST: APIRoute = async ({ request, params }) => {
   const parsed = parseInput(raw);
   if (!parsed.ok) return json({ error: parsed.error }, 400);
 
-  const updated = await updateReservation(env.DB, token, parsed.value);
+  const result = await updateReservation(env.DB, token, parsed.value);
+  if (!result.ok) return json({ error: result.error }, 400);
+  const updated = result.value;
   if (!updated) return json({ error: 'generic' }, 500);
 
   await Promise.allSettled([notifyOwner(updated, 'updated'), notifyCustomer(updated, 'updated')]);

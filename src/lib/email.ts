@@ -50,6 +50,21 @@ function detailsTable(r: ReservationRow, lang: Lang) {
     .join('')}</table>`;
 }
 
+function reservationMenuTable(r: ReservationRow, lang: Lang) {
+  if (r.menuItems.length === 0) return '';
+  const t = useTranslations(lang);
+  const rows = r.menuItems.map((item) => {
+    const category = t(item.category === 'food' ? 'form.food' : 'form.drinks');
+    const lineTotal = item.unitPrice * item.quantity;
+    return `<tr>
+      <td valign="top" style="padding:6px 8px 6px 0;color:#666;width:55%;font-size:14px;${WRAP}">${esc(category)}<br><strong style="color:${C.forest}">${esc(item.name)}</strong></td>
+      <td valign="top" style="padding:6px 0;font-size:14px;text-align:right;${WRAP}">${item.quantity} × ${item.unitPrice} = <strong>${lineTotal} ${esc(pricing.currencyLabel)}</strong></td>
+    </tr>`;
+  }).join('');
+  return `<p style="margin:20px 0 0;font-size:16px"><strong>${esc(t('form.menu'))}</strong></p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;border-collapse:collapse;margin:8px 0 16px">${rows}</table>`;
+}
+
 export function reservationUrl(r: ReservationRow) {
   return `${env.SITE_URL}/${r.lang}/reservation/${r.token}`;
 }
@@ -68,11 +83,11 @@ export async function notifyCustomer(r: ReservationRow, kind: 'created' | 'updat
     <p style="margin:0 0 12px">${esc(t('email.hello', { name: r.name }))}</p>
     <p style="margin:0 0 12px">${esc(t(kind === 'created' ? 'email.created' : 'email.updated'))}</p>
     ${detailsTable(r, r.lang)}
+    ${reservationMenuTable(r, r.lang)}
     ${button(url, t('email.button'))}
-    <p style="margin:12px 0 0">${esc(t('email.thanks'))}</p>
     <p style="font-size:12px;line-height:18px;color:#666;margin:0;${WRAP}">${esc(t('email.fallback'))}<br><a href="${url}" style="color:${C.lake};word-break:break-all">${url}</a></p>
     <p style="font-size:12px;line-height:18px;color:#666;margin:12px 0 0">${esc(t('email.contact'))} <a href="tel:${esc(ownerPhone)}" style="color:${C.lake}">${esc(ownerPhone)}</a>.</p>
-    `);
+    <p style="margin:12px 0 0">${esc(t('email.thanks'))}</p>`);
   return send(r.email, t(kind === 'created' ? 'email.subject.created' : 'email.subject.updated'), html);
 }
 
@@ -82,6 +97,7 @@ export async function notifyOwner(r: ReservationRow, kind: 'created' | 'updated'
   const html = wrap(`
     <p style="margin:0 0 12px">${kind === 'created' ? 'A intrat o rezervare nouă.' : 'Clientul a modificat rezervarea.'}</p>
     ${detailsTable(r, 'ro')}
+    ${reservationMenuTable(r, 'ro')}
     <p style="font-size:12px;color:#666;margin:0">Răspunde la acest email pentru a scrie direct clientului. Telefon proprietar: <a href="tel:${esc(ownerPhone)}" style="color:${C.lake}">${esc(ownerPhone)}</a>.</p>`);
   return send(env.OWNER_EMAIL, subject, html, r.email);
 }

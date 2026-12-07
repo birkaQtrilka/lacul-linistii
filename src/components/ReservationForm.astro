@@ -2,10 +2,21 @@
 import { pricing } from '../config/pricing';
 import { useTranslations, type Lang } from '../i18n/ui';
 import type { ReservationRow } from '../lib/reservations';
+import type { LocalizedMenuItem } from '../lib/menu';
 
-interface Props { lang: Lang; token?: string; initial?: ReservationRow }
-const { lang, token, initial } = Astro.props;
+interface Props { lang: Lang; token?: string; initial?: ReservationRow; menuItems: LocalizedMenuItem[] }
+const { lang, token, initial, menuItems } = Astro.props;
 const t = useTranslations(lang);
+
+const menuSections = [
+  { key: 'food' as const, label: t('form.food'), items: menuItems.filter((item) => item.category === 'food') },
+  { key: 'drink' as const, label: t('form.drinks'), items: menuItems.filter((item) => item.category === 'drink') },
+];
+
+const getInitialQuantity = (itemId: string) =>
+  initial?.menuItems.find((reserved) => reserved.menuItemId === itemId)?.quantity ?? 0;
+
+const initialSelectedCount = menuItems.filter((item) => getInitialQuantity(item.id) > 0).length;
 
 const v = {
   date: initial?.date ?? '',
@@ -14,7 +25,7 @@ const v = {
   people: initial?.people ?? pricing.defaults.people,
   name: initial?.name ?? '', email: initial?.email ?? '', phone: initial?.phone ?? '', notes: initial?.notes ?? '',
 };
-const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err.contact'), guests: t('err.guests') };
+const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err.contact'), guests: t('err.guests'), menu: t('err.menu') };
 ---
 <form
   id="reservation-form"
@@ -24,6 +35,7 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
   data-lang={lang}
   data-currency={pricing.currencyLabel}
   data-sending={t('form.sending')}
+  data-selected-template={t('form.menuSelected')}
   data-errors={JSON.stringify(errors)}
 >
   <label class="field"><span>{t('form.date')}</span>
@@ -47,6 +59,113 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
   <label class="field"><span>{t('form.phone')}</span><input type="tel" name="phone" value={v.phone} required autocomplete="tel" /></label>
   <label class="field"><span>{t('form.notes')}</span><textarea name="notes" rows="3" maxlength="1000">{v.notes}</textarea></label>
 
+  <details class="order-menu" open={initialSelectedCount > 0}>
+    <summary class="order-menu-summary">
+      <span class="order-menu-title">{t('form.menu')}</span>
+      <span class="order-menu-meta">
+        <span
+          id="menu-selected-count"
+          class:list={['menu-counter-pill', { 'has-items': initialSelectedCount > 0 }]}
+        >
+          {t('form.menuSelected', { count: initialSelectedCount })}
+        </span>
+        <svg class="foldout-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </span>
+    </summary>
+
+    <div class="order-menu-body">
+      <p class="order-menu-intro">{t('form.menuIntro')}</p>
+      {menuItems.length === 0 ? (
+        <p class="menu-empty">{t('form.menuEmpty')}</p>
+      ) : (
+        menuSections.map((section) => (
+          section.items.length > 0 && (
+            <fieldset class="menu-category">
+              <legend>{section.label}</legend>
+              <div class="menu-grid">
+                {section.items.map((item) => {
+                  const quantity = getInitialQuantity(item.id);
+                  const selected = quantity > 0;
+                  const checkId = `menu-check-${item.id}`;
+                  return (
+                    <div class:list={['menu-card', { 'is-selected': selected }]} data-menu-card>
+                      <span class="menu-card-check-wrap">
+                        <input
+                          id={checkId}
+                          type="checkbox"
+                          class="menu-card-check"
+                          checked={selected}
+                          aria-label={item.name}
+                          data-menu-check
+                        />
+                      </span>
+
+                      <label for={checkId} class="menu-card-select">
+                        <div class="menu-card-media">
+                          {item.imageUrl ? (
+                            <img src={item.imageUrl} alt={item.name} loading="lazy" />
+                          ) : (
+                            <div class="menu-card-placeholder" aria-hidden="true">
+                              {section.key === 'food' ? (
+                                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                                  <path d="M4 3v7a3 3 0 0 0 3 3v8M7 3v5M10 3v7a3 3 0 0 1-3 3M16 3v18M16 3c2.5 0 4 2 4 5.5S18.5 14 16 14" />
+                                </svg>
+                              ) : (
+                                <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                                  <path d="M6 3h12l-1.5 13a4.5 4.5 0 0 1-9 0L6 3zM12 16v5M8 21h8" />
+                                </svg>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                        <div class="menu-card-info">
+                          <strong class="menu-card-name">{item.name}</strong>
+                          <span class="menu-card-price">{item.price} {pricing.currencyLabel}</span>
+                        </div>
+                      </label>
+
+                      <div class="menu-card-qty">
+                        <button
+                          type="button"
+                          class="qty-btn"
+                          data-qty-step="-1"
+                          disabled={quantity <= 0}
+                          aria-label={`${t('form.decreaseQty')}: ${item.name}`}
+                        >
+                          −
+                        </button>
+                        <input
+                          type="number"
+                          class="qty-input"
+                          min="0"
+                          max="99"
+                          value={quantity}
+                          data-menu-item-id={item.id}
+                          aria-label={`${t('form.quantity')}: ${item.name}`}
+                        />
+                        <button
+                          type="button"
+                          class="qty-btn"
+                          data-qty-step="1"
+                          disabled={quantity >= 99}
+                          aria-label={`${t('form.increaseQty')}: ${item.name}`}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )
+        ))
+      )}
+    </div>
+  </details>
+
   <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
   <div class="total">
@@ -66,14 +185,75 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
   const hoursWrap = document.getElementById('hours-wrap')!;
   const totalEl = document.getElementById('total')!;
   const errorEl = document.getElementById('form-error')!;
+  const selectedCountEl = document.getElementById('menu-selected-count')!;
+  const selectedTemplate = form.dataset.selectedTemplate ?? '{count}';
 
   const now = new Date();
   field('date').min = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+  const clampQty = (n: number) => Math.max(0, Math.min(99, Number.isFinite(n) ? Math.trunc(n) : 0));
+
+  const syncCard = (card: HTMLElement, rawQty: number, normalizeInput = true) => {
+    const qty = clampQty(rawQty);
+    const check = card.querySelector<HTMLInputElement>('[data-menu-check]')!;
+    const qtyInput = card.querySelector<HTMLInputElement>('[data-menu-item-id]')!;
+    const minusBtn = card.querySelector<HTMLButtonElement>('[data-qty-step="-1"]')!;
+    const plusBtn = card.querySelector<HTMLButtonElement>('[data-qty-step="1"]')!;
+
+    if (normalizeInput) qtyInput.value = String(qty);
+    check.checked = qty > 0;
+    card.classList.toggle('is-selected', qty > 0);
+    minusBtn.disabled = qty <= 0;
+    plusBtn.disabled = qty >= 99;
+  };
+
+  const syncSelectedCounter = () => {
+    const cards = Array.from(form.querySelectorAll<HTMLElement>('[data-menu-card]'));
+    const count = cards.filter((card) => {
+      const qty = clampQty(Number(card.querySelector<HTMLInputElement>('[data-menu-item-id]')!.value));
+      return qty > 0;
+    }).length;
+    selectedCountEl.textContent = selectedTemplate.replaceAll('{count}', String(count));
+    selectedCountEl.classList.toggle('has-items', count > 0);
+  };
+
+  form.querySelectorAll<HTMLElement>('[data-menu-card]').forEach((card) => {
+    const check = card.querySelector<HTMLInputElement>('[data-menu-check]')!;
+    const qtyInput = card.querySelector<HTMLInputElement>('[data-menu-item-id]')!;
+
+    check.addEventListener('change', () => {
+      const current = clampQty(Number(qtyInput.value));
+      syncCard(card, check.checked ? Math.max(1, current) : 0);
+      syncSelectedCounter();
+    });
+
+    card.querySelectorAll<HTMLButtonElement>('[data-qty-step]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const step = Number(btn.dataset.qtyStep);
+        const current = clampQty(Number(qtyInput.value));
+        syncCard(card, current + step);
+        syncSelectedCounter();
+      });
+    });
+
+    qtyInput.addEventListener('input', () => {
+      syncCard(card, Number(qtyInput.value), false);
+      syncSelectedCounter();
+    });
+
+    qtyInput.addEventListener('change', () => {
+      syncCard(card, Number(qtyInput.value), true);
+      syncSelectedCounter();
+    });
+  });
 
   const read = () => {
     const tariff = form.querySelector<HTMLInputElement>('input[name="tariff"]:checked')!.value as Tariff;
     return { tariff, hours: Number(field('hours').value) || 0, people: Number(field('people').value) || 0 };
   };
+  const readMenuItems = () => Array.from(form.querySelectorAll<HTMLInputElement>('[data-menu-item-id]'))
+    .map((input) => ({ id: input.dataset.menuItemId!, quantity: clampQty(Number(input.value)) }))
+    .filter((item) => item.quantity > 0);
   const update = () => {
     const r = read();
     hoursWrap.hidden = r.tariff === 'day';
@@ -81,6 +261,7 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
   };
   form.addEventListener('input', update);
   update();
+  syncSelectedCounter();
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -93,6 +274,7 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
     try {
       const body = {
         ...read(),
+        menuItems: readMenuItems(),
         date: field('date').value, name: field('name').value, email: field('email').value,
         phone: field('phone').value, notes: field('notes').value, website: field('website').value,
         lang: form.dataset.lang,
@@ -115,6 +297,237 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
 
 <style>
   .choices { display: flex; flex-direction: column; gap: var(--space-2); }
+
+  /* Foldout menu section */
+  .order-menu {
+    margin-block: var(--space-5);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-cream) 35%, #fff);
+    overflow: hidden;
+  }
+  .order-menu-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+  .order-menu-summary::-webkit-details-marker { display: none; }
+  .order-menu-summary:hover {
+    background: color-mix(in srgb, var(--color-cream) 65%, #fff);
+  }
+  .order-menu-title {
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-strong);
+    color: var(--color-primary);
+  }
+  .order-menu-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    flex-shrink: 0;
+  }
+  .menu-counter-pill {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    border: var(--border-width) solid var(--color-border);
+    background: #fff;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-strong);
+    white-space: nowrap;
+  }
+  .menu-counter-pill.has-items {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-cream);
+  }
+  .foldout-chevron {
+    color: var(--color-text-muted);
+    transition: transform var(--transition);
+  }
+  .order-menu[open] .foldout-chevron {
+    transform: rotate(180deg);
+  }
+  .order-menu-body {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border-top: var(--border-width) solid var(--color-border);
+    background: var(--color-bg);
+  }
+  .order-menu-intro {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    margin-bottom: var(--space-3);
+  }
+  .menu-category {
+    border: 0;
+    padding: 0;
+    margin: var(--space-4) 0 0;
+  }
+  .menu-category:first-of-type { margin-top: 0; }
+  .menu-category legend {
+    font-weight: var(--weight-strong);
+    margin-bottom: var(--space-3);
+    padding: 0;
+  }
+  .menu-empty {
+    font-style: italic;
+    color: var(--color-text-muted);
+    margin-bottom: 0;
+  }
+
+  /* Square card grid matching menu.astro */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 145px), 1fr));
+    gap: var(--space-3);
+  }
+  .menu-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+  }
+  .menu-card:hover {
+    border-color: var(--color-lake);
+    box-shadow: var(--shadow-md);
+  }
+  .menu-card.is-selected {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 1px var(--color-primary), var(--shadow-md);
+  }
+
+  .menu-card-check-wrap {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    z-index: 2;
+    padding: 4px;
+    border-radius: var(--radius-md);
+    background: rgb(255 255 255 / 0.92);
+    box-shadow: var(--shadow-sm);
+    display: inline-flex;
+  }
+  .menu-card-check {
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    accent-color: var(--color-primary);
+    display: block;
+  }
+
+  .menu-card-select {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    cursor: pointer;
+  }
+  .menu-card-media {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: color-mix(in srgb, var(--color-wood) 25%, var(--color-cream));
+    overflow: hidden;
+  }
+  .menu-card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .menu-card-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+  }
+  .menu-card-info {
+    padding: var(--space-2) var(--space-3);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-1);
+    flex: 1;
+  }
+  .menu-card-name {
+    font-family: var(--font-heading);
+    font-size: var(--text-base);
+    line-height: 1.25;
+  }
+  .menu-card-price {
+    font-weight: var(--weight-strong);
+    font-size: var(--text-sm);
+    color: var(--color-lake);
+  }
+
+  .menu-card-qty {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1);
+    padding: var(--space-2);
+    border-top: var(--border-width) solid var(--color-border);
+    background: color-mix(in srgb, var(--color-cream) 30%, var(--color-surface));
+  }
+  .qty-btn {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: #fff;
+    color: var(--color-primary);
+    font-size: var(--text-lg);
+    font-weight: var(--weight-strong);
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background var(--transition), border-color var(--transition);
+  }
+  .qty-btn:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-cream) 50%, #fff);
+  }
+  .qty-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .qty-input {
+    width: 44px;
+    min-width: 0;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 var(--space-1);
+    margin: 0;
+    text-align: center;
+    font-weight: var(--weight-strong);
+    font-size: var(--text-sm);
+    -moz-appearance: textfield;
+  }
+  .qty-input::-webkit-outer-spin-button,
+  .qty-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
   .choice {
     display: flex;
     align-items: center;
@@ -159,6 +572,10 @@ const errors = { generic: t('err.generic'), date: t('err.date'), contact: t('err
   .submit-btn { width: 100%; }
 
   @media (min-width: 480px) {
+    .menu-grid {
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: var(--space-4);
+    }
     .submit-btn { width: auto; }
   }
 </style>

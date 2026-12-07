@@ -4,6 +4,7 @@ import Layout from '../../../layouts/Layout.astro';
 import ReservationForm from '../../../components/ReservationForm.astro';
 import { isLang, htmlLocale, useTranslations } from '../../../i18n/ui';
 import { getReservation } from '../../../lib/reservations';
+import { listMenuItems, toLocalizedMenuItem } from '../../../lib/menu';
 import { pricing } from '../../../config/pricing';
 
 export const prerender = false;
@@ -14,6 +15,8 @@ const t = useTranslations(lang);
 
 const r = await getReservation(env.DB, token ?? '');
 if (!r) Astro.response.status = 404;
+const menuRows = await listMenuItems(env.DB, { onlyAvailable: true });
+const menuItems = menuRows.map((row) => toLocalizedMenuItem(row, lang));
 
 const created = Astro.url.searchParams.has('created');
 const updated = Astro.url.searchParams.has('updated');
@@ -36,7 +39,7 @@ const dateText = r ? new Date(r.date + 'T00:00:00').toLocaleDateString(htmlLocal
             <p><span class="label">{t('form.total')}</span><br /><strong>{r.total_price} {pricing.currencyLabel}</strong></p>
           </div>
           <h2 class="edit-title">{t('view.edit')}</h2>
-          <ReservationForm lang={lang} token={r.token} initial={r} />
+          <ReservationForm lang={lang} token={r.token} initial={r} menuItems={menuItems} />
         </>
       )}
     </div>

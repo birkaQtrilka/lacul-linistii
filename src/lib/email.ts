@@ -9,6 +9,9 @@ const esc = (s: string) =>
 // Emails cannot use CSS variables, so brand colors are repeated here.
 const C = { forest: '#254C35', lake: '#387C94', wood: '#D6C29A', cream: '#F5F0E4' };
 
+// Lets long words, emails and links wrap instead of overflowing the container.
+const WRAP = 'word-break:break-word;overflow-wrap:anywhere;';
+
 async function send(to: string, subject: string, html: string, replyTo?: string) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -20,8 +23,8 @@ async function send(to: string, subject: string, html: string, replyTo?: string)
 }
 
 function wrap(inner: string) {
-  return `<div style="background:${C.cream};padding:24px;font-family:Arial,sans-serif">
-  <div style="max-width:520px;margin:auto;background:#fff;border-radius:12px;padding:28px;color:${C.forest}">
+  return `<div style="background:${C.cream};padding:12px;font-family:Arial,sans-serif">
+  <div style="max-width:520px;margin:0 auto;background:#fff;border-radius:12px;padding:20px;color:${C.forest};box-sizing:border-box;${WRAP}">
   <h2 style="margin:0 0 16px;font-family:Georgia,serif">Lacul Liniștii</h2>${inner}</div></div>`;
 }
 
@@ -39,8 +42,11 @@ function detailsTable(r: ReservationRow, lang: Lang) {
     [t('form.email'), r.email],
   ];
   if (r.notes) rows.push([t('form.notes'), r.notes]);
-  return `<table style="width:100%;border-collapse:collapse;margin:16px 0">${rows
-    .map(([k, v]) => `<tr><td style="padding:6px 0;color:#666;width:40%">${esc(k)}</td><td style="padding:6px 0"><strong>${esc(v)}</strong></td></tr>`)
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;table-layout:fixed;border-collapse:collapse;margin:16px 0">${rows
+    .map(
+      ([k, v]) =>
+        `<tr><td valign="top" style="padding:6px 8px 6px 0;color:#666;width:38%;font-size:14px;${WRAP}">${esc(k)}</td><td valign="top" style="padding:6px 0;font-size:14px;${WRAP}"><strong>${esc(v)}</strong></td></tr>`,
+    )
     .join('')}</table>`;
 }
 
@@ -48,15 +54,22 @@ export function reservationUrl(r: ReservationRow) {
   return `${env.SITE_URL}/${r.lang}/reservation/${r.token}`;
 }
 
+function button(url: string, label: string) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;margin:24px 0">
+    <tr><td align="center" bgcolor="${C.forest}" style="background:${C.forest};border-radius:999px">
+      <a href="${url}" style="display:block;padding:14px 20px;font-size:16px;line-height:22px;font-weight:bold;color:${C.cream};text-decoration:none;text-align:center;border-radius:999px">${esc(label)}</a>
+    </td></tr></table>`;
+}
+
 export async function notifyCustomer(r: ReservationRow, kind: 'created' | 'updated') {
   const t = useTranslations(r.lang);
   const url = reservationUrl(r);
   const html = wrap(`
-    <p>${esc(t('email.hello', { name: r.name }))}</p>
-    <p>${esc(t(kind === 'created' ? 'email.created' : 'email.updated'))}</p>
+    <p style="margin:0 0 12px">${esc(t('email.hello', { name: r.name }))}</p>
+    <p style="margin:0 0 12px">${esc(t(kind === 'created' ? 'email.created' : 'email.updated'))}</p>
     ${detailsTable(r, r.lang)}
-    <p style="margin:24px 0"><a href="${url}" style="background:${C.forest};color:${C.cream};padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:bold">${esc(t('email.button'))}</a></p>
-    <p style="font-size:12px;color:#666">${esc(t('email.fallback'))}<br>${url}</p>`);
+    ${button(url, t('email.button'))}
+    <p style="font-size:12px;line-height:18px;color:#666;margin:0;${WRAP}">${esc(t('email.fallback'))}<br><a href="${url}" style="color:${C.lake};word-break:break-all">${url}</a></p>`);
   return send(r.email, t(kind === 'created' ? 'email.subject.created' : 'email.subject.updated'), html);
 }
 
@@ -64,8 +77,8 @@ export async function notifyCustomer(r: ReservationRow, kind: 'created' | 'updat
 export async function notifyOwner(r: ReservationRow, kind: 'created' | 'updated') {
   const subject = `${kind === 'created' ? 'Rezervare nouă' : 'Rezervare modificată'}: ${r.date} · ${r.name} (${r.adults}+${r.kids})`;
   const html = wrap(`
-    <p>${kind === 'created' ? 'A intrat o rezervare nouă.' : 'Clientul a modificat rezervarea.'}</p>
+    <p style="margin:0 0 12px">${kind === 'created' ? 'A intrat o rezervare nouă.' : 'Clientul a modificat rezervarea.'}</p>
     ${detailsTable(r, 'ro')}
-    <p style="font-size:12px;color:#666">Răspunde la acest email pentru a scrie direct clientului.</p>`);
+    <p style="font-size:12px;color:#666;margin:0">Răspunde la acest email pentru a scrie direct clientului.</p>`);
   return send(env.OWNER_EMAIL, subject, html, r.email);
 }

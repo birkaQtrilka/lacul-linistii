@@ -23,8 +23,12 @@ const { slides, intervalMs = 5000 } = Astro.props;
     ))}
   </div>
 
-  <button class="arrow prev" type="button" data-prev aria-label="Previous photo">‹</button>
-  <button class="arrow next" type="button" data-next aria-label="Next photo">›</button>
+  <button class="arrow prev" type="button" data-prev aria-label="Previous photo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+  </button>
+  <button class="arrow next" type="button" data-next aria-label="Next photo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+  </button>
 
   <div class="dots" data-dots>
     {slides.map((_, i) => (
@@ -141,23 +145,31 @@ const { slides, intervalMs = 5000 } = Astro.props;
     background: linear-gradient(transparent, rgb(22 46 32 / 0.78));
   }
 
-  .arrow {
+    .arrow {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
     width: 36px;
     height: 36px;
+    padding: 0;
     border: 0;
     border-radius: var(--radius-pill);
     background: rgb(245 240 228 / 0.88);
     color: var(--color-primary);
-    font-size: 1.4rem;
-    line-height: 1;
     display: grid;
     place-items: center;
     cursor: pointer;
     box-shadow: var(--shadow-sm);
     transition: background var(--transition), transform var(--transition);
+  }
+  .arrow svg {
+    width: 55%;
+    height: 55%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .arrow:hover { background: var(--color-cream); transform: translateY(-50%) scale(1.05); }
   .prev { left: var(--space-2); }
@@ -194,8 +206,7 @@ const { slides, intervalMs = 5000 } = Astro.props;
     .carousel { border-radius: var(--radius-lg); }
     .slide { aspect-ratio: 16 / 9; }
     .caption { padding: var(--space-6) var(--space-5) var(--space-7); }
-    .arrow { width: 42px; height: 42px; font-size: 1.75rem; }
-    .prev { left: var(--space-4); }
+    .arrow { width: 42px; height: 42px; }    .prev { left: var(--space-4); }
     .next { right: var(--space-4); }
     .dots { bottom: var(--space-4); }
     .dot { width: 10px; height: 10px; }

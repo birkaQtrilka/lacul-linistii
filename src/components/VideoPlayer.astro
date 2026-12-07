@@ -1,0 +1,43 @@
+---
+import { useTranslations, type Lang } from '../i18n/ui';
+import { videoSrc, videoWebm, videoPoster } from '../config/video';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+<section class="section">
+  <div class="container narrow-ish">
+    <h2>{t('video.title')}</h2>
+    <p class="lead">{t('video.text')}</p>
+    <figure class="frame">
+      <video controls playsinline preload="none" poster={videoPoster()}>
+        <source src={videoWebm()} type="video/webm" />
+        <source src={videoSrc()} type="video/mp4" />
+      </video>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .narrow-ish { max-width: 900px; text-align: center; }
+  .frame {
+    margin: var(--space-5) 0 0;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    box-shadow: var(--shadow-md);
+    background: var(--color-forest);
+    /* for a vertical (phone) video use: aspect-ratio: 9 / 16; max-width: 360px; margin-inline: auto; */
+    aspect-ratio: 16 / 9;
+  }
+  .frame video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (min-width: 640px) {
+    .frame { border-radius: var(--radius-lg); }
+  }
+</style>

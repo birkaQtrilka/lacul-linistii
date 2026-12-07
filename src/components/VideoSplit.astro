@@ -1,0 +1,85 @@
+---
+import { useTranslations, type Lang } from '../i18n/ui';
+import { videoSrc, videoWebm, videoPoster } from '../config/video';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+<section class="section split-section">
+  <div class="container split">
+    <div class="copy">
+      <h2>{t('video.title')}</h2>
+      <p class="lead">{t('video.text')}</p>
+      <a class="btn btn-primary" href={`/${lang}/reserve`}>{t('nav.reserve')}</a>
+    </div>
+
+    <div class="player" data-video-split>
+      <video playsinline preload="none" poster={videoPoster()}>
+        <source src={videoWebm()} type="video/webm" />
+        <source src={videoSrc()} type="video/mp4" />
+      </video>
+      <button class="play" type="button" data-play aria-label={t('video.play')}>
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-video-split]').forEach((root) => {
+    const video = root.querySelector('video')!;
+    const btn = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    btn.addEventListener('click', () => {
+      btn.hidden = true;
+      video.controls = true;
+      video.play();
+    });
+    video.addEventListener('ended', () => {
+      video.controls = false;
+      btn.hidden = false;
+    });
+  });
+</script>
+
+<style>
+  .split { display: grid; gap: var(--space-5); align-items: center; }
+  .copy .lead { margin-bottom: var(--space-5); }
+
+  .player {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    box-shadow: var(--shadow-md);
+    background: var(--color-forest);
+  }
+  .player video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 72px;
+    height: 72px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    display: grid;
+    place-items: center;
+    background: var(--color-cream);
+    color: var(--color-primary);
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    transition: transform var(--transition);
+  }
+  .play svg { margin-left: 3px; }
+  .play:hover { transform: scale(1.08); }
+
+  @media (min-width: 640px) {
+    .player { border-radius: var(--radius-lg); }
+  }
+  @media (min-width: 768px) {
+    .split { grid-template-columns: 1fr 1.3fr; gap: var(--space-7); }
+  }
+</style>

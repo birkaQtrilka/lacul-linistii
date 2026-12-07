@@ -10,18 +10,21 @@ const ro = {
   'nav.reserve': 'Rezervă',
 
   'hero.title': 'Lacul tău, ziua ta.',
-  'hero.text': 'Totul este pregătit, tu aduci doar oaspeții. Cabană, grătar și pește proaspăt, pe malul unei bălți curate și liniștite din nordul Moldovei.',
+  'hero.text': 'Totul este pregătit, tu aduci doar oaspeții. Căsuță, grătar și pește proaspăt, pe malul unei bălți curate și liniștite din nordul Moldovei.',
   'hero.cta': 'Rezervă ziua ta',
   'hero.from': 'De la {price} lei pe oră de persoană',
 
   'features.title': 'De ce Lacul Liniștii',
   'f1.title': 'Liniște', 'f1.text': 'O singură companie pe rezervare. Fără aglomerație, fără grabă.',
-  'f2.title': 'Curățenie', 'f2.text': 'Teren îngrijit, cabană curată, loc pentru spălat pe mâini.',
+  'f2.title': 'Curățenie', 'f2.text': 'Teren îngrijit, căsuță curată, loc pentru spălat pe mâini.',
   'f3.title': 'Ospitalitate', 'f3.text': 'Îți răspundem personal și te întâmpinăm la poartă.',
   'f4.title': 'Gust local', 'f4.text': 'Pește prăjit, mămăligă, căpșuni cu ciocolată, gătite ca acasă.',
 
   'cta.title': 'Gata să alegi ziua?',
   'cta.text': 'Spune-ne data și câți oaspeți vin. Calculăm prețul pe loc, iar noi ne ocupăm de restul.',
+  'video.title': 'Vezi lacul în viața reală',
+  'video.text': 'Așa arată o zi la noi: apă liniștită, căsuță, grătarul și oaspeți bucuroși.',
+  'video.play': 'Redă videoclipul',
   'footer.location': 'Lipcani · Briceni, Moldova',
 
   'reserve.title': 'Rezervă lacul',
@@ -81,6 +84,9 @@ const ru: Record<Key, string> = {
 
   'cta.title': 'Выбираем день?',
   'cta.text': 'Укажите дату и число гостей. Цена посчитается сразу, остальное — наша забота.',
+  'video.title': 'Посмотрите пруд вживую',
+  'video.text': 'Так выглядит день у нас: тихая вода, домик, мангал и довольные гости.',
+  'video.play': 'Смотреть видео',
   'footer.location': 'Липканы · Бричанский район, Молдова',
 
   'reserve.title': 'Забронировать пруд',
@@ -138,6 +144,9 @@ const en: Record<Key, string> = {
 
   'cta.title': 'Ready to pick your day?',
   'cta.text': 'Tell us the date and how many guests are coming. The price is calculated instantly, and we take care of the rest.',
+  'video.title': 'See the lake in real life',
+  'video.text': 'This is what a day here looks like: calm water, the hut, the grill and happy guests.',
+  'video.play': 'Play the video',
   'footer.location': 'Lipcani · Briceni, Moldova',
 
   'reserve.title': 'Reserve the lake',

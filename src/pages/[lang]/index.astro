@@ -3,6 +3,9 @@ import Layout from '../../layouts/Layout.astro';
 import PhotoCarousel from '../../components/PhotoCarousel.astro';
 import { languages, useTranslations, type Lang } from '../../i18n/ui';
 import { pricing } from '../../config/pricing';
+import VideoBackdrop from '../../components/VideoBackdrop.astro';
+import VideoPlayer from '../../components/VideoPlayer.astro';
+import VideoSplit from '../../components/VideoSplit.astro';
 
 export function getStaticPaths() {
   return Object.keys(languages).map((lang) => ({ params: { lang } }));
@@ -29,6 +32,10 @@ const photos = [
       <p class="from label">{t('hero.from', { price: pricing.hourlyPerPerson })}</p>
     </div>
   </section>
+  
+  <VideoBackdrop lang={lang} />
+   <!-- <VideoPlayer lang={lang}></VideoPlayer> -->
+   <!-- <VideoSplit lang={lang}></VideoSplit> -->
 
   <section class="section gallery-section">
     <div class="container">

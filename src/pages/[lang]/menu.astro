@@ -1,0 +1,576 @@
+---
+import { env } from 'cloudflare:workers';
+import Layout from '../../layouts/Layout.astro';
+import { isLang, useTranslations } from '../../i18n/ui';
+import { pricing } from '../../config/pricing';
+import { listMenuItems, toLocalizedMenuItem } from '../../lib/menu';
+
+export const prerender = false;
+
+const { lang } = Astro.params;
+if (!isLang(lang)) return new Response(null, { status: 404 });
+const t = useTranslations(lang);
+
+const rows = await listMenuItems(env.DB, { onlyAvailable: true });
+const items = rows.map((r) => toLocalizedMenuItem(r, lang));
+const food = items.filter((i) => i.category === 'food');
+const drinks = items.filter((i) => i.category === 'drink');
+---
+<Layout lang={lang} title={t('menu.title')} description={t('menu.intro')}>
+  <section class="menu-hero hero-backdrop">
+    <div class="container">
+      <p class="label hero-loc">{t('footer.location')}</p>
+      <h1>{t('menu.title')}</h1>
+      <p class="lead hero-lead">{t('menu.intro')}</p>
+      <div class="jump-links">
+        <a class="jump-pill label" href="#food">{t('menu.food')}</a>
+        <a class="jump-pill label" href="#drinks">{t('menu.drinks')}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section menu-body">
+    <div class="container">
+      <div class="card preorder-note">
+        <p>{t('menu.preorderNote')}</p>
+        <a class="btn btn-primary small-btn" href={`/${lang}/reserve`}>{t('menu.reserveCta')}</a>
+      </div>
+
+      <section id="food" class="menu-section">
+        <div class="section-head">
+          <h2>{t('menu.food')}</h2>
+        </div>
+        {food.length === 0 ? (
+          <p class="lead">{t('menu.empty')}</p>
+        ) : (
+          <div class="menu-grid">
+            {food.map((item) => (
+              <button
+                type="button"
+                class="dish-card"
+                data-item={JSON.stringify({ ...item, categoryLabel: t('menu.food') })}
+              >
+                <div class="dish-media">
+                  {item.imageUrl ? (
+                    <img src={item.imageUrl} alt={item.name} loading="lazy" />
+                  ) : (
+                    <div class="dish-placeholder" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M4 3v7a3 3 0 0 0 3 3v8M7 3v5M10 3v7a3 3 0 0 1-3 3M16 3v18M16 3c2.5 0 4 2 4 5.5S18.5 14 16 14" />
+                      </svg>
+                    </div>
+                  )}
+                </div>
+                <div class="dish-info">
+                  <h3 class="dish-name">{item.name}</h3>
+                  <p class="dish-price">{item.price} {pricing.currencyLabel}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section id="drinks" class="menu-section">
+        <div class="section-head">
+          <h2>{t('menu.drinks')}</h2>
+        </div>
+        {drinks.length === 0 ? (
+          <p class="lead">{t('menu.empty')}</p>
+        ) : (
+          <div class="menu-grid">
+            {drinks.map((item) => (
+              <button
+                type="button"
+                class="dish-card"
+                data-item={JSON.stringify({ ...item, categoryLabel: t('menu.drinks') })}
+              >
+                <div class="dish-media">
+                  {item.imageUrl ? (
+                    <img src={item.imageUrl} alt={item.name} loading="lazy" />
+                  ) : (
+                    <div class="dish-placeholder" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M6 3h12l-1.5 13a4.5 4.5 0 0 1-9 0L6 3zM12 16v5M8 21h8" />
+                      </svg>
+                    </div>
+                  )}
+                </div>
+                <div class="dish-info">
+                  <h3 class="dish-name">{item.name}</h3>
+                  <p class="dish-price">{item.price} {pricing.currencyLabel}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  </section>
+
+  <dialog
+    id="dish-dialog"
+    class="dish-dialog"
+    aria-labelledby="dialog-title"
+    data-currency={pricing.currencyLabel}
+  >
+    <div class="dialog-scroll">
+      <div id="dialog-hero" class="dialog-hero">
+        <button type="button" id="dialog-close" class="dialog-close" aria-label={t('menu.close')}>
+          <span aria-hidden="true">&times;</span>
+        </button>
+
+        <div id="dialog-media" class="dialog-media" hidden>
+          <img id="dialog-img" src="" alt="" />
+        </div>
+
+        <div class="dialog-hero-overlay">
+          <p id="dialog-category" class="label dialog-category"></p>
+          <div class="dialog-title-row">
+            <h2 id="dialog-title"></h2>
+            <strong id="dialog-price" class="dialog-price"></strong>
+          </div>
+        </div>
+      </div>
+
+      <div id="dialog-content" class="dialog-content">
+        <p id="dialog-description" class="dialog-description" hidden></p>
+
+        <div id="dialog-ingredients-wrap" class="dialog-ingredients-wrap" hidden>
+          <p class="label ingredients-heading">{t('menu.ingredients')}</p>
+          <ul id="dialog-ingredients" class="ingredients-list"></ul>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</Layout>
+
+<script>
+  const dialog = document.getElementById('dish-dialog') as HTMLDialogElement;
+  const closeBtn = document.getElementById('dialog-close')!;
+  const heroEl = document.getElementById('dialog-hero')!;
+  const mediaWrap = document.getElementById('dialog-media')!;
+  const imgEl = document.getElementById('dialog-img') as HTMLImageElement;
+  const categoryEl = document.getElementById('dialog-category')!;
+  const titleEl = document.getElementById('dialog-title')!;
+  const priceEl = document.getElementById('dialog-price')!;
+  const contentEl = document.getElementById('dialog-content')!;
+  const descEl = document.getElementById('dialog-description')!;
+  const ingWrap = document.getElementById('dialog-ingredients-wrap')!;
+  const ingList = document.getElementById('dialog-ingredients')!;
+  const scroller = dialog.querySelector('.dialog-scroll')!;
+  const currency = dialog.dataset.currency ?? '';
+
+  interface DishPayload {
+    name: string;
+    price: number;
+    imageUrl: string;
+    description: string;
+    ingredients: string[];
+    categoryLabel: string;
+  }
+
+  function lockScroll() {
+    document.documentElement.classList.add('modal-open');
+    document.body.classList.add('modal-open');
+  }
+
+  function unlockScroll() {
+    document.documentElement.classList.remove('modal-open');
+    document.body.classList.remove('modal-open');
+  }
+
+  function openDish(item: DishPayload) {
+    categoryEl.textContent = item.categoryLabel;
+    titleEl.textContent = item.name;
+    priceEl.textContent = `${item.price} ${currency}`;
+
+    if (item.imageUrl) {
+      imgEl.src = item.imageUrl;
+      imgEl.alt = item.name;
+      mediaWrap.hidden = false;
+      heroEl.classList.remove('no-image');
+    } else {
+      imgEl.removeAttribute('src');
+      mediaWrap.hidden = true;
+      heroEl.classList.add('no-image');
+    }
+
+    const hasDesc = Boolean(item.description);
+    if (hasDesc) {
+      descEl.textContent = item.description;
+      descEl.hidden = false;
+    } else {
+      descEl.textContent = '';
+      descEl.hidden = true;
+    }
+
+    ingList.replaceChildren();
+    const hasIngredients = Boolean(item.ingredients && item.ingredients.length > 0);
+    if (hasIngredients) {
+      for (const ing of item.ingredients) {
+        const li = document.createElement('li');
+        li.textContent = ing;
+        ingList.appendChild(li);
+      }
+      ingWrap.hidden = false;
+    } else {
+      ingWrap.hidden = true;
+    }
+
+    contentEl.hidden = !hasDesc && !hasIngredients;
+
+    lockScroll();
+    scroller.scrollTop = 0;
+    dialog.showModal();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.dish-card').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const raw = btn.dataset.item;
+      if (!raw) return;
+      openDish(JSON.parse(raw));
+    });
+  });
+
+  closeBtn.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', unlockScroll);
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+</script>
+
+<style>
+  :global(html.modal-open),
+  :global(body.modal-open) {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+
+  .menu-hero {
+    padding-block: var(--space-6);
+    color: var(--color-cream);
+  }
+  .menu-hero .container { max-width: 760px; }
+  .hero-loc { color: var(--color-wood); }
+  .menu-hero h1 { text-shadow: 0 2px 14px rgb(0 0 0 / 0.35); }
+  .hero-lead {
+    color: rgb(245 240 228 / 0.92);
+    text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
+    margin-bottom: var(--space-5);
+  }
+  .jump-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .jump-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-pill);
+    border: var(--border-width) solid rgb(214 194 154 / 0.65);
+    background: rgb(22 46 32 / 0.45);
+    color: var(--color-cream);
+    text-decoration: none;
+    transition: background var(--transition), transform var(--transition);
+  }
+  .jump-pill:hover {
+    background: rgb(22 46 32 / 0.8);
+    transform: translateY(-1px);
+  }
+
+  .preorder-note {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+    border-left: 4px solid var(--color-lake);
+  }
+  .preorder-note p {
+    margin: 0;
+    color: var(--color-text);
+  }
+  .small-btn {
+    min-height: 40px;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-sm);
+    flex-shrink: 0;
+  }
+
+  .menu-section {
+    scroll-margin-top: 84px;
+  }
+  .menu-section + .menu-section {
+    margin-top: var(--space-7);
+  }
+  .section-head {
+    padding-bottom: var(--space-2);
+    margin-bottom: var(--space-4);
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+  .section-head h2 {
+    margin-bottom: 0;
+  }
+
+  /* Mobile-first 2-column grid (wraps to 1-col on ultra-narrow screens) */
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 155px), 1fr));
+    gap: var(--space-3);
+  }
+
+  .dish-card {
+    appearance: none;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  }
+  .dish-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--color-lake);
+  }
+  .dish-card:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .dish-media {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: color-mix(in srgb, var(--color-wood) 25%, var(--color-cream));
+    overflow: hidden;
+  }
+  .dish-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .dish-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+  }
+
+  .dish-info {
+    padding: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-2);
+    flex: 1;
+  }
+  .dish-name {
+    font-size: var(--text-lg);
+    margin: 0;
+    line-height: 1.25;
+  }
+  .dish-price {
+    margin: 0;
+    font-weight: var(--weight-strong);
+    font-size: var(--text-sm);
+    color: var(--color-lake);
+  }
+
+  /* Detail modal */
+  .dish-dialog {
+    width: min(100% - 1.5rem, 560px);
+    max-height: 88dvh;
+    margin: auto;
+    padding: 0;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .dish-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .dish-dialog::backdrop {
+    background: rgb(22 46 32 / 0.68);
+    backdrop-filter: blur(3px);
+  }
+  .dialog-scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    max-height: 88dvh;
+  }
+
+  .dialog-hero {
+    position: relative;
+    margin: 0;
+  }
+  .dialog-close {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    z-index: 3;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-pill);
+    border: var(--border-width) solid rgb(214 194 154 / 0.8);
+    background: rgb(255 255 255 / 0.88);
+    backdrop-filter: blur(6px);
+    color: var(--color-primary);
+    font-size: 1.5rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition), background var(--transition);
+  }
+  .dialog-close:hover {
+    background: #fff;
+    transform: scale(1.04);
+  }
+
+  .dialog-media {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    min-height: 220px;
+    background: color-mix(in srgb, var(--color-wood) 25%, var(--color-cream));
+    overflow: hidden;
+  }
+  .dialog-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .dialog-hero-overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 2;
+    padding: var(--space-8) var(--space-4) var(--space-3);
+    background: linear-gradient(
+      to bottom,
+      rgb(255 255 255 / 0) 0%,
+      rgb(255 255 255 / 0.76) 36%,
+      rgb(255 255 255 / 0.94) 76%,
+      var(--color-surface) 100%
+    );
+  }
+  .dialog-hero.no-image .dialog-hero-overlay {
+    position: relative;
+    padding: var(--space-4) 4.25rem var(--space-3) var(--space-4);
+    background: linear-gradient(
+      to bottom,
+      rgb(255 255 255 / 0.75) 0%,
+      var(--color-surface) 100%
+    );
+  }
+
+  .dialog-category {
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-1);
+  }
+  .dialog-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+  .dialog-title-row h2 {
+    font-size: var(--text-2xl);
+    margin: 0;
+  }
+  .dialog-price {
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    color: var(--color-lake);
+    white-space: nowrap;
+  }
+
+  .dialog-content {
+    padding: var(--space-2) var(--space-4) var(--space-5);
+  }
+  .dialog-description {
+    margin-bottom: var(--space-4);
+    color: var(--color-text);
+  }
+  .dialog-content > :last-child {
+    margin-bottom: 0;
+  }
+  .dialog-ingredients-wrap {
+    padding-top: var(--space-3);
+    border-top: var(--border-width) solid var(--color-border);
+  }
+  .ingredients-heading {
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-2);
+  }
+  .ingredients-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    line-height: 1.75;
+    color: var(--color-text);
+  }
+  .ingredients-list li {
+    display: inline;
+  }
+  .ingredients-list li:not(:last-child)::after {
+    content: '';
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-inline: 0.6rem;
+    vertical-align: middle;
+    background: var(--color-lake);
+    transform: translateY(-1px) rotate(45deg);
+    opacity: 0.8;
+  }
+
+  @media (min-width: 640px) {
+    .menu-hero { padding-block: var(--space-7); }
+    .preorder-note {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-5);
+    }
+    .menu-grid {
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: var(--space-5);
+    }
+    .dish-card { border-radius: var(--radius-lg); }
+    .dish-info { padding: var(--space-4); }
+    .dish-name { font-size: var(--text-xl); }
+    .dish-price { font-size: var(--text-base); }
+    .dialog-media { aspect-ratio: 16 / 10; }
+    .dialog-hero-overlay {
+      padding: var(--space-9) var(--space-6) var(--space-4);
+    }
+    .dialog-hero.no-image .dialog-hero-overlay {
+      padding: var(--space-5) 4.5rem var(--space-4) var(--space-6);
+    }
+    .dialog-content {
+      padding: var(--space-2) var(--space-6) var(--space-6);
+    }
+  }
+</style>

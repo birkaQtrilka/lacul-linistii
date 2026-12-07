@@ -65,6 +65,16 @@ const ro = {
   'email.fallback': 'Dacă butonul nu funcționează, copiază acest link:',
   'email.contact': 'Ai întrebări? Sună-ne la',
   'email.thanks': 'Vă așteptăm cu drag!',
+  'nav.menu': 'Meniu',
+  'menu.title': 'Meniul Lacului',
+  'menu.intro': 'Bucate pregătite pe loc și băuturi răcoritoare pentru o zi liniștită pe malul apei.',
+  'menu.food': 'Mâncare',
+  'menu.drinks': 'Băuturi',
+  'menu.empty': 'Momentan nu sunt preparate în această categorie.',
+  'menu.ingredients': 'Ingrediente',
+  'menu.close': 'Închide',
+  'menu.preorderNote': 'Puteți comanda și pe parcursul șederii, însă comandând din timp la rezervare aveți garanția că totul va fi pregătit pentru dumneavoastră.',
+  'menu.reserveCta': 'Rezervă acum',
 } as const;
 
 type Key = keyof typeof ro;
@@ -131,6 +141,16 @@ const ru: Record<Key, string> = {
   'email.fallback': 'Если кнопка не работает, скопируйте эту ссылку:',
   'email.contact': 'Есть вопросы? Позвоните нам:',
   'email.thanks': 'Будем рады вас видеть!',
+  'nav.menu': 'Меню',
+  'menu.title': 'Меню озера',
+  'menu.intro': 'Свежеприготовленные блюда и прохладительные напитки для спокойного отдыха у воды.',
+  'menu.food': 'Еда',
+  'menu.drinks': 'Напитки',
+  'menu.empty': 'В этой категории пока нет блюд.',
+  'menu.ingredients': 'Ингредиенты',
+  'menu.close': 'Закрыть',
+  'menu.preorderNote': 'Вы также можете сделать заказ во время отдыха, однако, оформив заказ заранее при бронировании, вы можете быть уверены, что всё будет приготовлено к вашему приезду.',
+  'menu.reserveCta': 'Забронировать сейчас',
 };
 
 
@@ -196,6 +216,16 @@ const en: Record<Key, string> = {
   'email.fallback': 'If the button does not work, copy this link:',
   'email.contact': 'Questions? Call us at',
   'email.thanks': 'We look forward to welcoming you!',
+  'nav.menu': 'Menu',
+  'menu.title': 'Our Menu',
+  'menu.intro': 'Freshly prepared dishes and refreshing drinks for a peaceful day by the water.',
+  'menu.food': 'Food',
+  'menu.drinks': 'Drinks',
+  'menu.empty': 'No items in this category at the moment.',
+  'menu.ingredients': 'Ingredients',
+  'menu.close': 'Close',
+  'menu.preorderNote': 'You can also order during your stay, though ordering ahead when booking guarantees everything will be prepared for you.',
+  'menu.reserveCta': 'Reserve now',
 };
 
 

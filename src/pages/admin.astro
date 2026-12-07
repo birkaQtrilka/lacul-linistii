@@ -1,0 +1,726 @@
+---
+import { env } from 'cloudflare:workers';
+import Layout from '../layouts/Layout.astro';
+import { defaultLang, languages } from '../i18n/ui';
+import { pricing } from '../config/pricing';
+import { isAdminAuthenticated } from '../lib/adminAuth';
+import { listMenuItems, parseLocalizedMap, pickText } from '../lib/menu';
+
+export const prerender = false;
+
+const configured = Boolean(env.ADMIN_PASSWORD);
+const authenticated = configured && (await isAdminAuthenticated(Astro.request, env.ADMIN_PASSWORD));
+const rawItems = authenticated ? await listMenuItems(env.DB) : [];
+
+const items = rawItems.map((r) => ({
+  id: r.id,
+  category: r.category,
+  price: r.price,
+  image_url: r.image_url,
+  name: parseLocalizedMap(r.name),
+  description: parseLocalizedMap(r.description),
+  ingredients: parseLocalizedMap(r.ingredients),
+  displayName: pickText(r.name, defaultLang),
+  available: r.available === 1,
+  sort_order: r.sort_order,
+}));
+
+const food = items.filter((i) => i.category === 'food');
+const drinks = items.filter((i) => i.category === 'drink');
+const langEntries = Object.entries(languages);
+---
+<Layout lang={defaultLang} title="Admin · Meniu" noindex hideLangs>
+  <section class="section">
+    <div class="container">
+      {!configured ? (
+        <div class="card narrow-card">
+          <h1>Admin neconfigurat</h1>
+          <p class="lead">
+            Setează variabila secretă <code>ADMIN_PASSWORD</code> în mediul Cloudflare / <code>.dev.vars</code> pentru a activa panoul de administrare.
+          </p>
+        </div>
+      ) : !authenticated ? (
+        <div class="card narrow-card">
+          <p class="label muted-label">Administrare</p>
+          <h1>Autentificare</h1>
+          <form id="login-form">
+            <label class="field">
+              <span>Parolă admin</span>
+              <input type="password" name="password" required autocomplete="current-password" />
+            </label>
+            <p id="login-error" class="error" role="alert" hidden></p>
+            <button class="btn btn-primary full-sm" type="submit">Intră</button>
+          </form>
+        </div>
+      ) : (
+        <div class="admin-shell">
+          <header class="admin-top">
+            <div>
+              <p class="label muted-label">Panou de administrare</p>
+              <h1>Gestionare Meniu</h1>
+            </div>
+            <div class="admin-actions">
+              <a class="btn btn-outline small-btn" href={`/${defaultLang}/menu`} target="_blank" rel="noopener">
+                Vezi meniul
+              </a>
+              <button type="button" id="logout-btn" class="btn btn-outline small-btn">Ieșire</button>
+            </div>
+          </header>
+
+          <p id="admin-notice" class="notice" hidden></p>
+
+          <div class="admin-layout">
+            <form
+              id="menu-form"
+              class="card form-card"
+              data-langs={JSON.stringify(Object.keys(languages))}
+            >
+              <div class="form-head">
+                <h2 id="form-title">Adaugă preparat / băutură</h2>
+                <button type="button" id="cancel-edit" class="btn btn-outline small-btn" hidden>
+                  Anulează editarea
+                </button>
+              </div>
+
+              <input type="hidden" name="id" value="" />
+
+              <div class="field">
+                <span>Categorie</span>
+                <div class="choices">
+                  <label class="choice">
+                    <input type="radio" name="category" value="food" checked />
+                    <span>Mâncare (Food)</span>
+                  </label>
+                  <label class="choice">
+                    <input type="radio" name="category" value="drink" />
+                    <span>Băuturi (Drinks)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="row-2">
+                <label class="field">
+                  <span>Preț ({pricing.currencyLabel})</span>
+                  <input type="number" name="price" min="0" max="100000" step="1" required />
+                </label>
+
+                <label class="field">
+                  <span>Ordine afișare</span>
+                  <input type="number" name="sort_order" value="0" min="-9999" max="9999" step="1" />
+                </label>
+              </div>
+
+              <label class="checkbox-field">
+                <input type="checkbox" name="available" checked />
+                <span>Vizibil în meniul public</span>
+              </label>
+
+              <div class="field">
+                <span>Imagine (URL sau încarcă fotografie)</span>
+                <input
+                  type="text"
+                  name="image_url"
+                  id="image-url-input"
+                  placeholder="/images/dish.jpg sau https://..."
+                />
+                <div class="upload-row">
+                  <label class="btn btn-outline small-btn file-label">
+                    Încarcă poză
+                    <input type="file" id="image-file-input" accept="image/*" hidden />
+                  </label>
+                  <button type="button" id="clear-image-btn" class="btn btn-outline small-btn" hidden>
+                    Elimină poza
+                  </button>
+                </div>
+                <div id="image-preview-wrap" class="image-preview" hidden>
+                  <img id="image-preview" src="" alt="Previzualizare" />
+                </div>
+              </div>
+
+              {langEntries.map(([code, label]) => (
+                <fieldset class="lang-group">
+                  <legend class="label">{label} ({code})</legend>
+                  <label class="field">
+                    <span>Denumire</span>
+                    <input type="text" name={`name_${code}`} maxlength="140" />
+                  </label>
+                  <label class="field">
+                    <span>Descriere</span>
+                    <textarea name={`description_${code}`} rows="2" maxlength="1500"></textarea>
+                  </label>
+                  <label class="field">
+                    <span>Ingrediente (separate prin virgulă sau linie nouă)</span>
+                    <textarea name={`ingredients_${code}`} rows="2" maxlength="1500"></textarea>
+                  </label>
+                </fieldset>
+              ))}
+
+              <p id="menu-form-error" class="error" role="alert" hidden></p>
+              <button type="submit" id="save-btn" class="btn btn-primary full-sm">Adaugă în meniu</button>
+            </form>
+
+            <div class="lists-col">
+              <section class="card list-card">
+                <h2>Mâncare ({food.length})</h2>
+                {food.length === 0 ? (
+                  <p class="lead">Niciun preparat adăugat.</p>
+                ) : (
+                  <ul class="admin-list">
+                    {food.map((item) => (
+                      <li class="admin-item">
+                        <div class="item-main">
+                          {item.image_url ? (
+                            <img class="item-thumb" src={item.image_url} alt="" />
+                          ) : (
+                            <div class="item-thumb placeholder" aria-hidden="true">—</div>
+                          )}
+                          <div class="item-meta">
+                            <strong>{item.displayName}</strong>
+                            <span class="item-sub">
+                              {item.price} {pricing.currencyLabel} · #{item.sort_order}
+                              {!item.available && <em class="badge-hidden">Ascuns</em>}
+                            </span>
+                          </div>
+                        </div>
+                        <div class="item-btns">
+                          <button
+                            type="button"
+                            class="btn btn-outline small-btn edit-btn"
+                            data-item={JSON.stringify(item)}
+                          >
+                            Editează
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline small-btn danger-btn delete-btn"
+                            data-id={item.id}
+                            data-name={item.displayName}
+                          >
+                            Șterge
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section class="card list-card">
+                <h2>Băuturi ({drinks.length})</h2>
+                {drinks.length === 0 ? (
+                  <p class="lead">Nicio băutură adăugată.</p>
+                ) : (
+                  <ul class="admin-list">
+                    {drinks.map((item) => (
+                      <li class="admin-item">
+                        <div class="item-main">
+                          {item.image_url ? (
+                            <img class="item-thumb" src={item.image_url} alt="" />
+                          ) : (
+                            <div class="item-thumb placeholder" aria-hidden="true">—</div>
+                          )}
+                          <div class="item-meta">
+                            <strong>{item.displayName}</strong>
+                            <span class="item-sub">
+                              {item.price} {pricing.currencyLabel} · #{item.sort_order}
+                              {!item.available && <em class="badge-hidden">Ascuns</em>}
+                            </span>
+                          </div>
+                        </div>
+                        <div class="item-btns">
+                          <button
+                            type="button"
+                            class="btn btn-outline small-btn edit-btn"
+                            data-item={JSON.stringify(item)}
+                          >
+                            Editează
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-outline small-btn danger-btn delete-btn"
+                            data-id={item.id}
+                            data-name={item.displayName}
+                          >
+                            Șterge
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const loginForm = document.getElementById('login-form') as HTMLFormElement | null;
+  if (loginForm) {
+    const loginErr = document.getElementById('login-error')!;
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginErr.hidden = true;
+      const btn = loginForm.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      btn.disabled = true;
+      try {
+        const password = (loginForm.elements.namedItem('password') as HTMLInputElement).value;
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Eroare la autentificare.');
+        location.reload();
+      } catch (err) {
+        loginErr.textContent = (err as Error).message;
+        loginErr.hidden = false;
+        btn.disabled = false;
+      }
+    });
+  }
+
+  const menuForm = document.getElementById('menu-form') as HTMLFormElement | null;
+  if (menuForm) {
+    const noticeEl = document.getElementById('admin-notice')!;
+    const savedMsg = sessionStorage.getItem('admin_notice');
+    if (savedMsg) {
+      noticeEl.textContent = savedMsg;
+      noticeEl.hidden = false;
+      sessionStorage.removeItem('admin_notice');
+    }
+
+    document.getElementById('logout-btn')?.addEventListener('click', async () => {
+      await fetch('/api/admin/logout', { method: 'POST' });
+      location.reload();
+    });
+
+    const langs: string[] = JSON.parse(menuForm.dataset.langs || '["ro"]');
+    const field = (name: string) => menuForm.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
+    const formTitle = document.getElementById('form-title')!;
+    const saveBtn = document.getElementById('save-btn') as HTMLButtonElement;
+    const cancelBtn = document.getElementById('cancel-edit') as HTMLButtonElement;
+    const errEl = document.getElementById('menu-form-error')!;
+
+    const imgUrlInput = document.getElementById('image-url-input') as HTMLInputElement;
+    const imgFileInput = document.getElementById('image-file-input') as HTMLInputElement;
+    const clearImgBtn = document.getElementById('clear-image-btn') as HTMLButtonElement;
+    const previewWrap = document.getElementById('image-preview-wrap')!;
+    const previewImg = document.getElementById('image-preview') as HTMLImageElement;
+
+    function syncPreview() {
+      const val = imgUrlInput.value.trim();
+      if (val) {
+        previewImg.src = val;
+        previewWrap.hidden = false;
+        clearImgBtn.hidden = false;
+      } else {
+        previewImg.removeAttribute('src');
+        previewWrap.hidden = true;
+        clearImgBtn.hidden = true;
+      }
+    }
+
+    imgUrlInput.addEventListener('input', syncPreview);
+    clearImgBtn.addEventListener('click', () => {
+      imgUrlInput.value = '';
+      imgFileInput.value = '';
+      syncPreview();
+    });
+
+    async function compressImage(file: File): Promise<string> {
+      const bitmap = await createImageBitmap(file);
+      const maxSide = 800;
+      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+      const w = Math.max(1, Math.round(bitmap.width * scale));
+      const h = Math.max(1, Math.round(bitmap.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d')!;
+      ctx.drawImage(bitmap, 0, 0, w, h);
+      bitmap.close();
+
+      for (const quality of [0.8, 0.65, 0.5]) {
+        const webp = canvas.toDataURL('image/webp', quality);
+        if (webp.startsWith('data:image/webp') && webp.length <= 240_000) return webp;
+        const jpeg = canvas.toDataURL('image/jpeg', quality);
+        if (jpeg.length <= 240_000) return jpeg;
+      }
+      throw new Error('Imaginea este prea mare chiar și după compresie.');
+    }
+
+    imgFileInput.addEventListener('change', async () => {
+      const file = imgFileInput.files?.[0];
+      if (!file) return;
+      errEl.hidden = true;
+      try {
+        imgUrlInput.value = await compressImage(file);
+        syncPreview();
+      } catch (err) {
+        errEl.textContent = (err as Error).message;
+        errEl.hidden = false;
+      }
+    });
+
+    function resetForm() {
+      menuForm.reset();
+      field('id').value = '';
+      (menuForm.elements.namedItem('available') as HTMLInputElement).checked = true;
+      formTitle.textContent = 'Adaugă preparat / băutură';
+      saveBtn.textContent = 'Adaugă în meniu';
+      cancelBtn.hidden = true;
+      errEl.hidden = true;
+      syncPreview();
+    }
+
+    cancelBtn.addEventListener('click', resetForm);
+
+    document.querySelectorAll<HTMLButtonElement>('.edit-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const item = JSON.parse(btn.dataset.item!);
+        field('id').value = item.id;
+        menuForm.querySelector<HTMLInputElement>(`input[name="category"][value="${item.category}"]`)!.checked = true;
+        field('price').value = String(item.price);
+        field('sort_order').value = String(item.sort_order ?? 0);
+        (menuForm.elements.namedItem('available') as HTMLInputElement).checked = Boolean(item.available);
+        imgUrlInput.value = item.image_url || '';
+        syncPreview();
+
+        for (const code of langs) {
+          field(`name_${code}`).value = item.name?.[code] ?? '';
+          field(`description_${code}`).value = item.description?.[code] ?? '';
+          field(`ingredients_${code}`).value = item.ingredients?.[code] ?? '';
+        }
+
+        formTitle.textContent = `Editează: ${item.displayName}`;
+        saveBtn.textContent = 'Salvează modificările';
+        cancelBtn.hidden = false;
+        errEl.hidden = true;
+        menuForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.delete-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.id!;
+        const name = btn.dataset.name || 'acest element';
+        if (!confirm(`Ștergi "${name}" din meniu?`)) return;
+
+        btn.disabled = true;
+        try {
+          const res = await fetch(`/api/admin/menu/${id}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Nu s-a putut șterge.');
+          sessionStorage.setItem('admin_notice', `"${name}" a fost șters din meniu.`);
+          location.reload();
+        } catch (err) {
+          alert((err as Error).message);
+          btn.disabled = false;
+        }
+      });
+    });
+
+    menuForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errEl.hidden = true;
+      saveBtn.disabled = true;
+      const originalText = saveBtn.textContent;
+      saveBtn.textContent = 'Se salvează...';
+
+      try {
+        const id = field('id').value.trim();
+        const category = menuForm.querySelector<HTMLInputElement>('input[name="category"]:checked')!.value;
+        const name: Record<string, string> = {};
+        const description: Record<string, string> = {};
+        const ingredients: Record<string, string> = {};
+
+        for (const code of langs) {
+          name[code] = field(`name_${code}`).value;
+          description[code] = field(`description_${code}`).value;
+          ingredients[code] = field(`ingredients_${code}`).value;
+        }
+
+        const payload = {
+          category,
+          price: Number(field('price').value),
+          sort_order: Number(field('sort_order').value) || 0,
+          available: (menuForm.elements.namedItem('available') as HTMLInputElement).checked,
+          image_url: imgUrlInput.value.trim(),
+          name,
+          description,
+          ingredients,
+        };
+
+        const url = id ? `/api/admin/menu/${id}` : '/api/admin/menu';
+        const method = id ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Eroare la salvare.');
+
+        sessionStorage.setItem('admin_notice', id ? 'Modificările au fost salvate.' : 'Elementul a fost adăugat în meniu.');
+        location.reload();
+      } catch (err) {
+        errEl.textContent = (err as Error).message;
+        errEl.hidden = false;
+        saveBtn.disabled = false;
+        saveBtn.textContent = originalText;
+      }
+    });
+  }
+</script>
+
+<style>
+  .narrow-card {
+    max-width: 460px;
+    margin-inline: auto;
+  }
+  .muted-label {
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-1);
+  }
+  .admin-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-5);
+  }
+  .admin-top h1 { margin-bottom: 0; }
+  .admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .notice {
+    background: color-mix(in srgb, var(--color-success) 12%, var(--color-bg));
+    color: var(--color-success);
+    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    font-weight: var(--weight-strong);
+    margin-bottom: var(--space-5);
+  }
+  .error {
+    color: var(--color-error);
+    font-weight: var(--weight-strong);
+  }
+
+  .admin-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+    align-items: start;
+  }
+  .form-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+  .form-head h2 {
+    font-size: var(--text-2xl);
+    margin: 0;
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+  }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    background: #fff;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+  .choice input[type='radio'] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--color-primary);
+  }
+
+  .checkbox-field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 44px;
+    margin-bottom: var(--space-4);
+    cursor: pointer;
+    font-weight: var(--weight-label);
+    font-size: var(--text-sm);
+  }
+  .checkbox-field input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-primary);
+  }
+
+  .upload-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .file-label {
+    cursor: pointer;
+  }
+  .image-preview {
+    margin-top: var(--space-2);
+    width: 100%;
+    max-width: 240px;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+  }
+  .image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .lang-group {
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    margin: 0 0 var(--space-4);
+    background: color-mix(in srgb, var(--color-cream) 45%, #fff);
+  }
+  .lang-group legend {
+    padding-inline: var(--space-2);
+    color: var(--color-primary);
+  }
+  .lang-group .field:last-child {
+    margin-bottom: 0;
+  }
+
+  .lists-col {
+    display: grid;
+    gap: var(--space-5);
+  }
+  .list-card h2 {
+    font-size: var(--text-2xl);
+    margin-bottom: var(--space-4);
+  }
+
+  .admin-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  .admin-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    background: #fff;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+  .item-main {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .item-thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    flex-shrink: 0;
+    border: var(--border-width) solid var(--color-border);
+  }
+  .item-thumb.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-cream);
+    color: var(--color-text-muted);
+  }
+  .item-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .item-meta strong {
+    overflow-wrap: anywhere;
+  }
+  .item-sub {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .badge-hidden {
+    font-style: normal;
+    padding: 1px var(--space-2);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--color-error) 12%, var(--color-cream));
+    color: var(--color-error);
+    font-weight: var(--weight-label);
+  }
+  .item-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .small-btn {
+    min-height: 36px;
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .danger-btn {
+    border-color: var(--color-error);
+    color: var(--color-error);
+  }
+  .full-sm {
+    width: 100%;
+  }
+
+  @media (min-width: 480px) {
+    .full-sm { width: auto; }
+    .choices { flex-direction: row; }
+    .choice { flex: 1; }
+    .admin-item {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .item-btns { flex-shrink: 0; }
+  }
+
+  @media (min-width: 960px) {
+    .admin-layout {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+  }
+</style>

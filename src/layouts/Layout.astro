@@ -4,8 +4,14 @@ import '../styles/global.css';
 import { languages, useTranslations, type Lang } from '../i18n/ui';
 import { ownerPhone } from '../config/contact';
 
-interface Props { title?: string; description?: string; lang: Lang }
-const { title, description, lang } = Astro.props;
+interface Props {
+  title?: string;
+  description?: string;
+  lang: Lang;
+  noindex?: boolean;
+  hideLangs?: boolean;
+}
+const { title, description, lang, noindex = false, hideLangs = false } = Astro.props;
 const t = useTranslations(lang);
 
 const langCodes = Object.keys(languages) as Lang[];
@@ -19,6 +25,7 @@ const pageTitle = title ? `${title} Â· ${t('site.name')}` : `${t('site.name')} Â
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description ?? t('hero.text')} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="/LaculCompactLogo.png" type="image/png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,7 +33,7 @@ const pageTitle = title ? `${title} Â· ${t('site.name')}` : `${t('site.name')} Â
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&family=Montserrat:wght@400;500;600&display=swap"
     />
-    {langCodes.map((l) => <link rel="alternate" hreflang={l} href={`/${l}${rest}`} />)}
+    {!hideLangs && langCodes.map((l) => <link rel="alternate" hreflang={l} href={`/${l}${rest}`} />)}
   </head>
   <body>
     <header class="site-header">
@@ -36,11 +43,14 @@ const pageTitle = title ? `${title} Â· ${t('site.name')}` : `${t('site.name')} Â
           <span>{t('site.name')}</span>
         </a>
         <nav class="nav">
-          <div class="langs">
-            {langCodes.map((l) => (
-              <a href={`/${l}${rest}`} class="label" aria-current={l === lang ? 'true' : undefined}>{languages[l]}</a>
-            ))}
-          </div>
+          <a class="nav-link label" href={`/${lang}/menu`}>{t('nav.menu')}</a>
+          {!hideLangs && (
+            <div class="langs">
+              {langCodes.map((l) => (
+                <a href={`/${l}${rest}`} class="label" aria-current={l === lang ? 'true' : undefined}>{languages[l]}</a>
+              ))}
+            </div>
+          )}
           <a class="btn btn-primary small" href={`/${lang}/reserve`}>{t('nav.reserve')}</a>
         </nav>
       </div>
@@ -98,6 +108,17 @@ const pageTitle = title ? `${title} Â· ${t('site.name')}` : `${t('site.name')} Â
     flex-wrap: wrap;
     gap: var(--space-3);
     margin-left: auto;
+  }
+  .nav-link {
+    color: var(--color-primary);
+    text-decoration: none;
+    padding: var(--space-1);
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .nav-link:hover {
+    color: var(--color-accent);
   }
   .langs {
     display: flex;
